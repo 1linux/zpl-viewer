@@ -4,24 +4,52 @@ object Form1: TForm1
   Top = 184
   Width = 557
   Caption = 'ZPL-View'
-  ClientHeight = 528
+  ClientHeight = 533
   ClientWidth = 557
   Menu = MainMenu1
   OnClose = FormClose
   OnCreate = FormCreate
-  LCLVersion = '2.0.0.4'
+  LCLVersion = '2.0.6.0'
   object Image1: TImage
     Left = 0
-    Height = 528
+    Height = 510
     Top = 0
     Width = 557
     Align = alClient
     Proportional = True
     Stretch = True
   end
+  object StatusBar1: TStatusBar
+    Left = 0
+    Height = 23
+    Top = 510
+    Width = 557
+    Panels = <    
+      item
+        Width = 150
+      end    
+      item
+        Text = '0'
+        Width = 50
+      end    
+      item
+        Width = 50
+      end    
+      item
+        Width = 50
+      end>
+    SimplePanel = False
+    OnClick = StatusBar1Click
+  end
+  object Shape1: TShape
+    Left = 0
+    Height = 16
+    Top = 0
+    Width = 16
+    Brush.Color = clMoneyGreen
+  end
   object MainMenu1: TMainMenu
-    left = 8
-    top = 8
+    left = 32
     object MenuItem1: TMenuItem
       Caption = 'Datei'
       object MenuItem2: TMenuItem
