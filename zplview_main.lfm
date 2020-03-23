@@ -16,6 +16,10 @@ object Form1: TForm1
     Top = 0
     Width = 557
     Align = alClient
+    OnDragDrop = Image1DragDrop
+    OnDragOver = Image1DragOver
+    OnPaint = Image1Paint
+    OnStartDrag = Image1StartDrag
     Proportional = True
     Stretch = True
   end
@@ -33,7 +37,7 @@ object Form1: TForm1
         Width = 50
       end    
       item
-        Width = 50
+        Width = 100
       end    
       item
         Width = 50
@@ -47,6 +51,10 @@ object Form1: TForm1
     Top = 0
     Width = 16
     Brush.Color = clMoneyGreen
+    OnEndDrag = Shape1EndDrag
+    OnMouseDown = Shape1MouseDown
+    OnMouseUp = Shape1MouseUp
+    OnStartDrag = Shape1StartDrag
   end
   object MainMenu1: TMainMenu
     left = 32
@@ -54,6 +62,7 @@ object Form1: TForm1
       Caption = 'Datei'
       object MenuItem2: TMenuItem
         Caption = 'Einstellungen'
+        OnClick = MenuItem2Click
       end
       object MenuItem3: TMenuItem
         Caption = 'Ende'

@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
-  StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient;
+  StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,zplview_settings;
 
 type
 
@@ -24,12 +24,29 @@ type
     procedure AcceptTimerTimer(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
+    procedure Image1DragDrop(Sender, Source: TObject; X, Y: Integer);
+    procedure Image1DragOver(Sender, Source: TObject; X, Y: Integer;
+      State: TDragState; var Accept: Boolean);
+    procedure Image1Paint(Sender: TObject);
+    procedure Image1StartDrag(Sender: TObject; var DragObject: TDragObject);
+    procedure MenuItem2Click(Sender: TObject);
     procedure MenuItem3Click(Sender: TObject);
+    procedure Shape1EndDrag(Sender, Target: TObject; X, Y: Integer);
+    procedure Shape1MouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure Shape1MouseUp(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure Shape1StartDrag(Sender: TObject; var DragObject: TDragObject);
     procedure StatusBar1Click(Sender: TObject);
   private
     socket : TINetServer;
     zpldata : Pointer;
     deg : integer;
+    dragDir: Integer;
+    dragData: Integer;
+    rulers:     array of integer;
+    rulertypes: array of integer; // 0=Vertical, 1=horizonal
+    RulersVisible : Boolean;
     procedure ReadJetData(Sender: TObject; DataStream: TSocketStream);
     procedure NothingHappened(Sender: TObject);
   public
@@ -60,12 +77,163 @@ begin
   //socket.SetNonBlocking;
   socket.AcceptIdleTimeOut:=100;
   deg:=0;
+  SetLength(rulers,0);
+  SetLength(rulertypes,0);
+  DragDir:=-1;
+  RulersVisible:= True;
+end;
+
+procedure TForm1.Image1DragDrop(Sender, Source: TObject; X, Y: Integer);
+var
+  aspect: LongInt;
+begin
+  if ((Source = Shape1) and (DragDir>-1) and (Image1.Picture.Graphic<>nil) ) then
+  begin
+    // Drop it like its hot...
+    SetLength(rulers,Length(rulers)+1);
+    SetLength(rulertypes,Length(rulertypes)+1);
+    rulertypes[Length(rulertypes)-1]:=DragDir;
+    aspect:= DragData*Image1.Picture.Width div Image1.Width;
+    rulers[Length(rulers)-1]:=aspect;
+    DragDir:=-1;
+    StatusBar1.Panels[2].Text:='';
+    Image1.Repaint;
+  end;
+end;
+
+procedure TForm1.Image1DragOver(Sender, Source: TObject; X, Y: Integer;
+  State: TDragState; var Accept: Boolean);
+var
+  pt : tPoint;
+begin
+  if (Source = Shape1) then
+  begin
+    Accept := True;
+    RulersVisible:=True;
+    pt := ScreenToClient(Mouse.CursorPos);
+    if DragDir=-1 then
+    begin
+      // now have FORM position
+      if pt.x>=15 then DragDir:=0;  // User wants to drag horizontally
+      if pt.y>=15 then DragDir:=1;  // User wants to drag vertically
+    end;
+    if DragDir=0 then
+    begin
+      StatusBar1.Panels[2].Text:= 'X = '+IntToStr(pt.x);
+      dragData:=pt.x;
+    end;
+
+    if DragDir=1 then
+    begin
+      StatusBar1.Panels[2].Text:= 'Y = '+IntToStr(pt.y);
+      dragData:=pt.y;
+    end;
+    Image1.Repaint;
+  end;
+end;
+
+
+
+procedure TForm1.Image1Paint(Sender: TObject);
+var
+  n : Integer;
+  aspect:LongInt;
+begin
+  if RulersVisible and (Image1.Picture.Graphic<>nil) then
+  begin
+    if Length(rulertypes)>0 then
+    begin
+      Image1.Canvas.Pen.Color:=clGreen;
+      for n:=0 to Length(rulertypes)-1 do
+      begin
+        aspect:= rulers[n]*Image1.Width div Image1.Picture.Width;
+        if rulertypes[n]=0 then
+        begin
+          Image1.Canvas.MoveTo(aspect,0);
+          Image1.Canvas.LineTo(aspect,Image1.Canvas.Height);
+        end;
+        if rulertypes[n]=1 then
+        begin
+          Image1.Canvas.MoveTo(0,aspect);
+          Image1.Canvas.LineTo(Image1.Canvas.Width,aspect);
+        end;
+      end;
+    end;
+    if DragDir>-1 then
+    begin
+      Image1.Canvas.Pen.Color:=clRed;
+      if DragDir=0 then
+      begin
+        Image1.Canvas.MoveTo(DragData,0);
+        Image1.Canvas.LineTo(DragData,Image1.Canvas.Height);
+      end;
+      if DragDir=1 then
+      begin
+        Image1.Canvas.MoveTo(0,DragData);
+        Image1.Canvas.LineTo(Image1.Canvas.Width,DragData);
+      end;
+    end;
+  end;
+end;
+
+procedure TForm1.Image1StartDrag(Sender: TObject; var DragObject: TDragObject);
+begin
+
+end;
+
+procedure TForm1.MenuItem2Click(Sender: TObject);
+begin
+  FormSettings.ShowModal;
 end;
 
 
 procedure TForm1.MenuItem3Click(Sender: TObject);
 begin
   Form1.Close;
+end;
+
+procedure TForm1.Shape1EndDrag(Sender, Target: TObject; X, Y: Integer);
+begin
+  DragDir:=-1;
+  Image1.Repaint;
+end;
+
+procedure TForm1.Shape1MouseDown(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
+begin
+  if (Button = mbLeft) and (Image1.Picture.Graphic<>nil) then
+  begin
+    Shape1.BeginDrag(False);
+    if not RulersVisible then
+    begin
+      RulersVisible:=true;
+      Image1.Repaint;
+    end;
+  end;
+  if Button = mbRight then
+  begin
+    SetLength(rulers,0);
+    SetLength(rulertypes,0);
+    Image1.Repaint;
+  end;
+end;
+
+
+procedure TForm1.Shape1MouseUp(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
+begin
+  if (Button = mbLeft) and (X<Shape1.Width) and (Y<Shape1.Height) then
+  begin
+    RulersVisible:=False;
+    Image1.Repaint;
+    //StatusBar1.Panels[2].Text:= 'Tilt';
+  end;
+end;
+
+procedure TForm1.Shape1StartDrag(Sender: TObject; var DragObject: TDragObject);
+begin
+  DragDir:=-1;
+  RulersVisible:=True;
 end;
 
 procedure TForm1.StatusBar1Click(Sender: TObject);
