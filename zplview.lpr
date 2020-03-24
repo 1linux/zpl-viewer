@@ -7,7 +7,7 @@ uses
   cthreads,
   {$ENDIF}{$ENDIF}
   Interfaces, // this includes the LCL widgetset
-  Forms, zplview_main, zplview_settings
+  Forms, printer4lazarus, zplview_main, zplview_settings
   { you can add units after this };
 
 {$R *.res}
