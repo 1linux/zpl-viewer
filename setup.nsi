@@ -61,6 +61,7 @@ Section "Hauptgruppe" SEC01
   CreateDirectory "$SMPROGRAMS\ZPL-Viewer"
   CreateShortCut "$SMPROGRAMS\ZPL-Viewer\ZPL-Viewer.lnk" "$INSTDIR\zplview.exe"
   CreateShortCut "$DESKTOP\ZPL-Viewer.lnk" "$INSTDIR\zplview.exe"
+  SimpleFC::AddPort 9100 "ZPL-Viewer" 6 0 2 "" 1
 SectionEnd
 
 Section -AdditionalIcons
@@ -91,6 +92,7 @@ Function un.onInit
 FunctionEnd
 
 Section Uninstall
+  SimpleFC::RemovePort 9100 6
   Delete "$INSTDIR\uninst.exe"
   Delete "$INSTDIR\zplview.exe"
 
