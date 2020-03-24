@@ -8,6 +8,20 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Buttons, StdCtrls,Printers;
 
 type
+  ZViewSettings = record
+    resolution : integer;
+    rotation : integer;
+    width,height: integer;
+    save : boolean;
+    savepath:string;
+    print:boolean;
+    printraw:boolean;
+    printer:string;
+    executescript:boolean;
+    scriptpath:string;
+    tcpport:integer;
+    bindadr:string;
+  end;
 
   { TFormSettings }
 
@@ -23,18 +37,23 @@ type
     ComRes: TComboBox;
     ComRotate: TComboBox;
     Edit1: TEdit;
+    EdtPort: TEdit;
     EdtPath: TEdit;
     EdtHeight: TEdit;
+    EdtBind: TEdit;
     EdtWidth: TEdit;
     Label1: TLabel;
     Label2: TLabel;
     Label3: TLabel;
     Label4: TLabel;
+    Label5: TLabel;
+    Label6: TLabel;
     procedure FormShow(Sender: TObject);
   private
 
   public
-
+    procedure PutSettings(VAR setup:ZViewSettings);
+    procedure GetSettings(VAR setup:ZViewSettings);
   end;
 
 var
@@ -49,6 +68,15 @@ implementation
 procedure TFormSettings.FormShow(Sender: TObject);
 begin
   ComPrinter.Items.Assign(Printer.Printers);
+end;
+procedure TFormSettings.PutSettings(VAR setup:ZViewSettings);
+begin
+
+end;
+
+procedure TFormSettings.GetSettings(VAR setup:ZViewSettings);
+begin
+
 end;
 
 end.
