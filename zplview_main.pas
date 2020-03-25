@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
-  StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,zplview_settings;
+  StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,zplview_settings,dateutils;
 
 type
 
@@ -41,14 +41,17 @@ type
   private
     socket : TINetServer;
     zpldata : Pointer;
-    deg : integer;
     dragDir: Integer;
     dragData: Integer;
     rulers:     array of integer;
     rulertypes: array of integer; // 0=Vertical, 1=horizonal
     RulersVisible : Boolean;
+    settings : ZViewSettings;
     procedure ReadJetData(Sender: TObject; DataStream: TSocketStream);
     procedure NothingHappened(Sender: TObject);
+    procedure LoadSettings;
+    procedure SaveSettings;
+    procedure ResetSettings;
   public
 
   end;
@@ -76,11 +79,12 @@ begin
   socket.Listen;
   //socket.SetNonBlocking;
   socket.AcceptIdleTimeOut:=100;
-  deg:=0;
   SetLength(rulers,0);
   SetLength(rulertypes,0);
   DragDir:=-1;
   RulersVisible:= True;
+  ResetSettings;
+  LoadSettings;
 end;
 
 procedure TForm1.Image1DragDrop(Sender, Source: TObject; X, Y: Integer);
@@ -183,7 +187,13 @@ end;
 
 procedure TForm1.MenuItem2Click(Sender: TObject);
 begin
-  FormSettings.ShowModal;
+  FormSettings.PutSettings(settings);
+  if FormSettings.ShowModal=mrOK then
+  begin
+    FormSettings.GetSettings(settings);
+    StatusBar1.Panels[1].Text:=IntToStr(settings.rotation);
+    SaveSettings;
+  end;
 end;
 
 
@@ -238,9 +248,11 @@ end;
 
 procedure TForm1.StatusBar1Click(Sender: TObject);
 begin
-  deg:=deg+90;
-  if deg>270 then deg:=0;
-  StatusBar1.Panels[1].Text:=IntToStr(deg);
+  with settings do begin
+    rotation:=rotation+90;
+    if rotation>270 then rotation:=0;
+    StatusBar1.Panels[1].Text:=IntToStr(rotation);
+  end;
   Image1.Picture.Clear;
 end;
 
@@ -264,10 +276,11 @@ end;
 procedure TForm1.ReadJetData(Sender: TObject; DataStream: TSocketStream);
 var len: LongInt;
     FPHTTPClient: TFPHTTPClient;
-    URL: String;
+    Fmt,URL,dpi: String;
     PostData: TMemoryStream;
     PngData: TMemoryStream;
     offset:LongInt;
+    filename:string;
 begin
   //WriteLn('Accepting client: ', HostAddrToStr(NetToHost(Data.RemoteAddress.sin_addr)));
   offset:=0;
@@ -285,13 +298,29 @@ begin
     PostData.Write(zpldata^,offset);
     PostData.Position := 0;
     FPHTTPClient.RequestBody:=PostData;
-    FPHTTPClient.AddHeader('X-Rotation',IntToStr(deg));
+    FPHTTPClient.AddHeader('X-Rotation',IntToStr(settings.rotation));
     try
-      URL:='http://api.labelary.com/v1/printers/8dpmm/labels/6x6/0/';
+      case settings.resolution of
+        152: dpi:='6dpmm';
+        203: dpi:='8dpmm';
+        300: dpi:='12dpmm';
+        600: dpi:='24dpmm';
+      else
+        dpi:='8dpmm';
+      end;
+      Fmt:='http://api.labelary.com/v1/printers/%s/labels/%nx%n/0/';
+      //URL:='http://api.labelary.com/v1/printers/8dpmm/labels/6x6/0/';
+      URL:=Format(Fmt,[dpi,settings.width,settings.height]);
       FPHTTPClient.Post(URL,PngData);
       PngData.Position := 0;
       Image1.Picture.LoadFromStream(PngData);
       StatusBar1.Panels[0].Text:=DateTimeToStr(Now);
+      if settings.save then begin
+        filename:=settings.savepath;
+        if filename<>'' then filename:=filename+'/';
+        filename:=Format('%s%d.png',[SetDirSeparators(filename),DateTimeToUnix(now)]);
+        Image1.Picture.SaveToFile(filename);
+      end;
     except
       on E: exception do
         ShowMessage(E.Message);
@@ -300,6 +329,35 @@ begin
     FreeAndNil(PostData);
     FreeAndNil(PngData);
     FreeAndNil(FPHTTPClient);
+  end;
+end;
+
+procedure TForm1.LoadSettings;
+begin
+
+end;
+
+procedure TForm1.SaveSettings;
+begin
+
+end;
+
+procedure TForm1.ResetSettings;
+begin
+  with settings do begin
+    resolution :=203;
+    rotation := 0;
+    width:=4.0;
+    height:=3.0;
+    save := false;
+    savepath:='';
+    print:=false;
+    printraw:=false;
+    printer:='';
+    executescript:=false;
+    scriptpath:='';
+    tcpport:=9100;
+    bindadr:='0.0.0.0';
   end;
 end;
 

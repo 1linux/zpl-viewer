@@ -1,18 +1,18 @@
 object Form1: TForm1
-  Left = 419
+  Left = 340
   Height = 553
-  Top = 184
+  Top = 221
   Width = 557
   Caption = 'ZPL-View'
-  ClientHeight = 533
+  ClientHeight = 528
   ClientWidth = 557
   Menu = MainMenu1
   OnClose = FormClose
   OnCreate = FormCreate
-  LCLVersion = '2.0.6.0'
+  LCLVersion = '2.0.0.4'
   object Image1: TImage
     Left = 0
-    Height = 510
+    Height = 507
     Top = 0
     Width = 557
     Align = alClient
@@ -20,13 +20,14 @@ object Form1: TForm1
     OnDragOver = Image1DragOver
     OnPaint = Image1Paint
     OnStartDrag = Image1StartDrag
+    ParentShowHint = False
     Proportional = True
     Stretch = True
   end
   object StatusBar1: TStatusBar
     Left = 0
-    Height = 23
-    Top = 510
+    Height = 21
+    Top = 507
     Width = 557
     Panels = <    
       item
