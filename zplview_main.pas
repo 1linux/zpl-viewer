@@ -41,6 +41,7 @@ type
   private
     socket : TINetServer;
     zpldata : Pointer;
+    zpldatalen:LongInt;
     dragDir: Integer;
     dragData: Integer;
     rulers:     array of integer;
@@ -48,6 +49,7 @@ type
     RulersVisible : Boolean;
     settings : ZViewSettings;
     procedure ReadJetData(Sender: TObject; DataStream: TSocketStream);
+    procedure GetLabelaryData;
     procedure NothingHappened(Sender: TObject);
     procedure LoadSettings;
     procedure SaveSettings;
@@ -85,6 +87,7 @@ begin
   RulersVisible:= True;
   ResetSettings;
   LoadSettings;
+  zpldatalen:=0;
 end;
 
 procedure TForm1.Image1DragDrop(Sender, Source: TObject; X, Y: Integer);
@@ -193,6 +196,7 @@ begin
     FormSettings.GetSettings(settings);
     StatusBar1.Panels[1].Text:=IntToStr(settings.rotation);
     SaveSettings;
+    if zpldatalen>0 then GetLabelaryData;
   end;
 end;
 
@@ -253,7 +257,8 @@ begin
     if rotation>270 then rotation:=0;
     StatusBar1.Panels[1].Text:=IntToStr(rotation);
   end;
-  Image1.Picture.Clear;
+  if zpldatalen>0 then GetLabelaryData;
+//  Image1.Picture.Clear;
 end;
 
 procedure TForm1.AcceptTimerTimer(Sender: TObject);
@@ -273,29 +278,21 @@ begin
   FreeMem (zpldata,1000000);
 end;
 
-procedure TForm1.ReadJetData(Sender: TObject; DataStream: TSocketStream);
-var len: LongInt;
-    FPHTTPClient: TFPHTTPClient;
+procedure TForm1.GetLabelaryData();
+var FPHTTPClient: TFPHTTPClient;
     Fmt,URL,dpi: String;
+    FmtSet:TFormatSettings;
     PostData: TMemoryStream;
     PngData: TMemoryStream;
-    offset:LongInt;
     filename:string;
+    errormsg:string;
 begin
-  //WriteLn('Accepting client: ', HostAddrToStr(NetToHost(Data.RemoteAddress.sin_addr)));
-  offset:=0;
-  repeat
-    len := DataStream.Read( (zpldata+offset)^ , 1000000-offset);
-    if len>0 then offset:=offset+len;
-  until len<=0;
-  DataStream.Free;
-
   FPHTTPClient := TFPHTTPClient.Create(nil);
   PostData := TMemoryStream.Create;
   PngData := TMemoryStream.Create;
   try
     FPHTTPClient.AllowRedirect := True;
-    PostData.Write(zpldata^,offset);
+    PostData.Write(zpldata^,zpldatalen);
     PostData.Position := 0;
     FPHTTPClient.RequestBody:=PostData;
     FPHTTPClient.AddHeader('X-Rotation',IntToStr(settings.rotation));
@@ -308,18 +305,31 @@ begin
       else
         dpi:='8dpmm';
       end;
+      FmtSet := DefaultFormatSettings;
+      FmtSet.DecimalSeparator := '.';
       Fmt:='http://api.labelary.com/v1/printers/%s/labels/%nx%n/0/';
       //URL:='http://api.labelary.com/v1/printers/8dpmm/labels/6x6/0/';
-      URL:=Format(Fmt,[dpi,settings.width,settings.height]);
+      URL:=Format(Fmt,[dpi,settings.width,settings.height],FmtSet);
       FPHTTPClient.Post(URL,PngData);
       PngData.Position := 0;
-      Image1.Picture.LoadFromStream(PngData);
-      StatusBar1.Panels[0].Text:=DateTimeToStr(Now);
-      if settings.save then begin
-        filename:=settings.savepath;
-        if filename<>'' then filename:=filename+'/';
-        filename:=Format('%s%d.png',[SetDirSeparators(filename),DateTimeToUnix(now)]);
-        Image1.Picture.SaveToFile(filename);
+      if FPHTTPClient.ResponseStatusCode=200 then
+      begin
+        Image1.Picture.LoadFromStream(PngData);
+        StatusBar1.Panels[0].Text:=DateTimeToStr(Now);
+        if settings.save then begin
+          filename:=settings.savepath;
+          if filename<>'' then filename:=filename+'/';
+          filename:=Format('%s%d.png',[SetDirSeparators(filename),DateTimeToUnix(now)]);
+          Image1.Picture.SaveToFile(filename);
+        end;
+      end
+      else begin
+        if PngData.Size<50 then begin
+          SetString(errormsg, PAnsiChar(PngData.Memory), PngData.Size);
+          ShowMessage(errormsg);
+        end
+        else
+          ShowMessage(FPHTTPClient.ResponseStatusText)
       end;
     except
       on E: exception do
@@ -330,6 +340,20 @@ begin
     FreeAndNil(PngData);
     FreeAndNil(FPHTTPClient);
   end;
+
+end;
+
+procedure TForm1.ReadJetData(Sender: TObject; DataStream: TSocketStream);
+var len: LongInt;
+begin
+  //WriteLn('Accepting client: ', HostAddrToStr(NetToHost(Data.RemoteAddress.sin_addr)));
+  zpldatalen:=0;
+  repeat
+    len := DataStream.Read( (zpldata+zpldatalen)^ , 1000000-zpldatalen);
+    if len>0 then zpldatalen:=zpldatalen+len;
+  until len<=0;
+  DataStream.Free;
+  GetLabelaryData;
 end;
 
 procedure TForm1.LoadSettings;
