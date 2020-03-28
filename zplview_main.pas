@@ -6,7 +6,8 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
-  StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,zplview_settings,dateutils;
+  StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,zplview_settings,dateutils,
+  INIFiles;
 
 type
 
@@ -48,6 +49,7 @@ type
     rulertypes: array of integer; // 0=Vertical, 1=horizonal
     RulersVisible : Boolean;
     settings : ZViewSettings;
+    inifile  : string;
     procedure ReadJetData(Sender: TObject; DataStream: TSocketStream);
     procedure GetLabelaryData;
     procedure NothingHappened(Sender: TObject);
@@ -72,7 +74,10 @@ begin
   GetMem (zpldata, 1000000);        // 1MB sollte für ZPL reichen ?!?
   FillChar (zpldata^,1000000,0);
 
-  socket := TINetServer.Create(9100);
+  inifile:=GetEnvironmentVariable('APPDATA')+'\zplview.ini';
+  ResetSettings;
+  LoadSettings;
+  socket := TINetServer.Create(settings.bindadr,settings.tcpport);
   socket.ReuseAddress:=true;
   socket.MaxConnections:=1;
   socket.OnConnect:=@ReadJetData;
@@ -85,9 +90,9 @@ begin
   SetLength(rulertypes,0);
   DragDir:=-1;
   RulersVisible:= True;
-  ResetSettings;
-  LoadSettings;
+
   zpldatalen:=0;
+
 end;
 
 procedure TForm1.Image1DragDrop(Sender, Source: TObject; X, Y: Integer);
@@ -197,6 +202,18 @@ begin
     StatusBar1.Panels[1].Text:=IntToStr(settings.rotation);
     SaveSettings;
     if zpldatalen>0 then GetLabelaryData;
+    if socket.Port<>settings.tcpport then
+    begin
+      socket.Free;
+      socket := TINetServer.Create(settings.bindadr, settings.tcpport);
+      socket.ReuseAddress:=true;
+      socket.MaxConnections:=1;
+      socket.OnConnect:=@ReadJetData;
+      socket.OnIdle:=@NothingHappened;
+      socket.Bind;
+      socket.Listen;
+      socket.AcceptIdleTimeOut:=100;
+    end;
   end;
 end;
 
@@ -357,13 +374,49 @@ begin
 end;
 
 procedure TForm1.LoadSettings;
+var
+  INI: TINIFile;
 begin
-
+  INI    := TINIFile.Create(inifile);
+  with settings do begin
+    resolution :=INI.ReadInteger('SETTINGS','resolution',203);
+    rotation :=INI.ReadInteger('SETTINGS','rotation',0);
+    width :=INI.ReadFloat('SETTINGS','width',4.0);
+    height :=INI.ReadFloat('SETTINGS','height',3.0);
+    save := INI.ReadBool('SETTINGS','save',false);
+    savepath:= INI.ReadString('SETTINGS','savepath','');
+    print := INI.ReadBool('SETTINGS','print',false);
+    printraw := INI.ReadBool('SETTINGS','printraw',false);
+    printer:=INI.ReadString('SETTINGS','printer','');
+    executescript := INI.ReadBool('SETTINGS','executescript',false);
+    scriptpath:=INI.ReadString('SETTINGS','scriptpath','');
+    tcpport:=INI.ReadInteger('SETTINGS','tcpport',9100);    ;
+    bindadr:=INI.ReadString('SETTINGS','bindadr','0.0.0.0');    ;
+  end;
+  INI.Free;
 end;
 
 procedure TForm1.SaveSettings;
+var
+  INI: TINIFile;
 begin
-
+  INI := TINIFile.Create(inifile);
+  with settings do begin
+    INI.WriteInteger('SETTINGS','resolution',resolution);
+    INI.WriteInteger('SETTINGS','rotation',rotation);
+    INI.WriteFloat('SETTINGS','width',width);
+    INI.WriteFloat('SETTINGS','height',height);
+    INI.WriteBool('SETTINGS','save',save);
+    INI.WriteString('SETTINGS','savepath',savepath);
+    INI.WriteBool('SETTINGS','print',print);
+    INI.WriteBool('SETTINGS','printraw',printraw);
+    INI.WriteString('SETTINGS','printer',printer);
+    INI.WriteBool('SETTINGS','executescript',executescript);
+    INI.WriteString('SETTINGS','scriptpath',scriptpath);
+    INI.WriteInteger('SETTINGS','tcpport',tcpport);    ;
+    INI.WriteString('SETTINGS','bindadr',bindadr);    ;
+  end;
+  INI.Free;
 end;
 
 procedure TForm1.ResetSettings;
