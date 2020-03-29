@@ -7,8 +7,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
   StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,zplview_settings,dateutils,
-  INIFiles,Printers;
-
+  INIFiles,Printers,lazlogger;
 type
 
   { TForm1 }
@@ -425,6 +424,7 @@ end;
 
 procedure TForm1.ReadJetData(Sender: TObject; DataStream: TSocketStream);
 var len: LongInt;
+    db:string;
 begin
   //WriteLn('Accepting client: ', HostAddrToStr(NetToHost(Data.RemoteAddress.sin_addr)));
   zpldatalen:=0;
@@ -432,6 +432,9 @@ begin
     len := DataStream.Read( (zpldata+zpldatalen)^ , 1000000-zpldatalen);
     if len>0 then zpldatalen:=zpldatalen+len;
   until len<=0;
+  SetString(db,PAnsiChar(zpldata),zpldatalen);
+  DebugLn(DateTimeToStr(Now));
+  DebugLn(db);
   DataStream.Free;
   GetLabelaryData;
 end;
