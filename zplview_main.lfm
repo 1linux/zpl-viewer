@@ -4,15 +4,15 @@ object Form1: TForm1
   Top = 221
   Width = 557
   Caption = 'ZPL-View'
-  ClientHeight = 528
+  ClientHeight = 533
   ClientWidth = 557
   Menu = MainMenu1
   OnClose = FormClose
   OnCreate = FormCreate
-  LCLVersion = '2.0.0.4'
+  LCLVersion = '2.0.6.0'
   object Image1: TImage
     Left = 0
-    Height = 507
+    Height = 510
     Top = 0
     Width = 557
     Align = alClient
@@ -26,8 +26,8 @@ object Form1: TForm1
   end
   object StatusBar1: TStatusBar
     Left = 0
-    Height = 21
-    Top = 507
+    Height = 23
+    Top = 510
     Width = 557
     Panels = <    
       item

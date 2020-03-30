@@ -354,7 +354,10 @@ begin
     if settings.printraw then
       Printer.Write(self.zpldata^,self.zpldatalen, written)
     else
-      printer.Canvas.Draw(0,0,Image1.Picture.Graphic);
+      printer.Canvas.StretchDraw(Classes.Rect(0,0,
+        Image1.Picture.Graphic.Width*printer.XDPI div settings.resolution,
+        Image1.Picture.Graphic.Height*printer.YDPI div settings.resolution),
+        Image1.Picture.Graphic);
   finally
     Printer.EndDoc;
   end;
