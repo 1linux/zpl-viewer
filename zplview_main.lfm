@@ -72,6 +72,7 @@ object Form1: TForm1
       Top = 1
       Width = 133
       Align = alClient
+      OnChange = MSourceCodeChange
       TabOrder = 1
     end
     object BRenderManual: TButton
@@ -92,6 +93,18 @@ object Form1: TForm1
       Align = alLeft
       TabOrder = 0
       OnClick = Panel2Click
+    end
+    object TBLock: TToggleBox
+      Left = 48
+      Height = 25
+      Hint = 'Prevent your ZPL code from being overwritten'
+      Top = 630
+      Width = 48
+      Anchors = [akRight, akBottom]
+      Caption = 'Locked'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 3
     end
   end
   object MainMenu1: TMainMenu

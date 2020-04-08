@@ -25,6 +25,7 @@ type
     Panel2: TPanel;
     Shape1: TShape;
     StatusBar1: TStatusBar;
+    TBLock: TToggleBox;
     procedure AcceptTimerTimer(Sender: TObject);
     procedure BRenderManualClick(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
@@ -36,6 +37,7 @@ type
     procedure Image1StartDrag(Sender: TObject; var DragObject: TDragObject);
     procedure MenuItem2Click(Sender: TObject);
     procedure MenuItem3Click(Sender: TObject);
+    procedure MSourceCodeChange(Sender: TObject);
     procedure Panel2Click(Sender: TObject);
     procedure Shape1EndDrag(Sender, Target: TObject; X, Y: Integer);
     procedure Shape1MouseDown(Sender: TObject; Button: TMouseButton;
@@ -255,6 +257,11 @@ end;
 procedure TForm1.MenuItem3Click(Sender: TObject);
 begin
   Form1.Close;
+end;
+
+procedure TForm1.MSourceCodeChange(Sender: TObject);
+begin
+  TBLock.Checked:=(MSourceCode.Lines.Count > 3);
 end;
 
 procedure TForm1.Panel2Click(Sender: TObject);
@@ -486,7 +493,10 @@ begin
   DebugLn(DateTimeToStr(Now));
   DebugLn(db);
   DataStream.Free;
-  if MSourceCode.Text='' then MSourceCode.Text:=db;
+  if not TBLock.Checked then begin
+    MSourceCode.Text:=db;
+    TBLock.Checked:=false;
+  end;
   if settings.saverawdata then SaveRaw(db);
   GetLabelaryData;
 end;
