@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
   StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,zplview_settings,dateutils,
-  INIFiles,Printers,lazlogger;
+  INIFiles,Printers,lazlogger,DefaultTranslator;
 type
 
   { TForm1 }
@@ -46,6 +46,7 @@ type
       Shift: TShiftState; X, Y: Integer);
     procedure Shape1StartDrag(Sender: TObject; var DragObject: TDragObject);
     procedure StatusBar1Click(Sender: TObject);
+    procedure TBLockChange(Sender: TObject);
   private
     socket : TINetServer;
     zpldata : Pointer;
@@ -328,6 +329,11 @@ begin
   end;
   if zpldatalen>0 then GetLabelaryData;
 //  Image1.Picture.Clear;
+end;
+
+procedure TForm1.TBLockChange(Sender: TObject);
+begin
+
 end;
 
 procedure TForm1.AcceptTimerTimer(Sender: TObject);

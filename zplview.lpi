@@ -11,6 +11,8 @@
       <UseXPManifest Value="True"/>
       <XPManifest>
         <DpiAware Value="True"/>
+        <TextName Value="Helmut.Gruber.ZPL-View"/>
+        <TextDesc Value="A graphical ZPL printer simulator"/>
       </XPManifest>
       <Icon Value="0"/>
     </General>
@@ -21,7 +23,7 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <AutoIncrementBuild Value="True"/>
-      <MinorVersionNr Value="4"/>
+      <MinorVersionNr Value="5"/>
       <BuildNr Value="116"/>
       <Language Value="0407"/>
       <Attributes pvaPreRelease="True"/>

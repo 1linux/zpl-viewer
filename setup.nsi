@@ -58,7 +58,14 @@ Section "Hauptgruppe" SEC01
   SetOutPath "$INSTDIR"
   SetOverwrite ifnewer
   File "zplview.exe"
+  CreateDirectory "$INSTDIR\languages"
+  SetOutPath "$INSTDIR\languages"
+  File "languages\zplview.en.po"
+  File "languages\zplview.en.mo"
+  File "languages\zplview.fr.po"
+  File "languages\zplview.fr.mo"
   CreateDirectory "$SMPROGRAMS\ZPL-Viewer"
+  CreateDirectory "$SMPROGRAMS\languages"
   CreateShortCut "$SMPROGRAMS\ZPL-Viewer\ZPL-Viewer.lnk" "$INSTDIR\zplview.exe"
   CreateShortCut "$DESKTOP\ZPL-Viewer.lnk" "$INSTDIR\zplview.exe"
   SimpleFC::AddPort 9100 "ZPL-Viewer" 6 0 2 "" 1
