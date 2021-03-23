@@ -57,6 +57,7 @@ type
     rulertypes: array of integer; // 0=Vertical, 1=horizonal
     RulersVisible : Boolean;
     settings : ZViewSettings;
+    jobCnt: Integer;
     inifile  : string;
     procedure ReadJetData(Sender: TObject; DataStream: TSocketStream);
     procedure GetLabelaryData;
@@ -111,6 +112,7 @@ begin
   GetMem (zpldata, 1000000);        // 1MB sollte für ZPL reichen ?!?
   FillChar (zpldata^,1000000,0);
   zpldatalen:=0;
+  jobCnt:=0;
 
   inifile:=IniFileName();
   ResetSettings;
@@ -433,6 +435,9 @@ var FPHTTPClient: TFPHTTPClient;
     //filename:string;
     errormsg:string;
 begin
+  Image1.Picture.Clear;
+  Image1.Invalidate;
+  Application.ProcessMessages;
   FPHTTPClient := TFPHTTPClient.Create(nil);
   PostData := TMemoryStream.Create;
   PngData := TMemoryStream.Create;
@@ -461,7 +466,8 @@ begin
       if FPHTTPClient.ResponseStatusCode=200 then
       begin
         Image1.Picture.LoadFromStream(PngData);
-        StatusBar1.Panels[0].Text:=DateTimeToStr(Now);
+        inc(jobCnt);
+        StatusBar1.Panels[0].Text:=format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
         if settings.save then SavePng;
         if settings.print then RePrint;
       end
@@ -489,7 +495,6 @@ procedure TForm1.ReadJetData(Sender: TObject; DataStream: TSocketStream);
 var len: LongInt;
     db:string;
 begin
-  //WriteLn('Accepting client: ', HostAddrToStr(NetToHost(Data.RemoteAddress.sin_addr)));
   zpldatalen:=0;
   repeat
     len := DataStream.Read( (zpldata+zpldatalen)^ , 1000000-zpldatalen);
