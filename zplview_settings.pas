@@ -52,6 +52,7 @@ type
     Label4: TLabel;
     Label5: TLabel;
     Label6: TLabel;
+    Label7: TLabel;
     RGEngine: TRadioGroup;
     procedure FormShow(Sender: TObject);
   private
