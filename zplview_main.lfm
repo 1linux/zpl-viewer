@@ -1,8 +1,9 @@
 object Form1: TForm1
-  Left = 413
+  Left = 353
   Height = 700
-  Top = 228
+  Top = 212
   Width = 777
+  BorderWidth = 5
   Caption = 'ZPL-View'
   ClientHeight = 680
   ClientWidth = 777
@@ -11,10 +12,10 @@ object Form1: TForm1
   OnCreate = FormCreate
   LCLVersion = '2.0.6.0'
   object Image1: TImage
-    Left = 0
-    Height = 657
-    Top = 0
-    Width = 627
+    Left = 5
+    Height = 647
+    Top = 5
+    Width = 617
     Align = alClient
     OnDragDrop = Image1DragDrop
     OnDragOver = Image1DragOver
@@ -25,10 +26,10 @@ object Form1: TForm1
     Stretch = True
   end
   object StatusBar1: TStatusBar
-    Left = 0
+    Left = 5
     Height = 23
-    Top = 657
-    Width = 777
+    Top = 652
+    Width = 767
     Panels = <    
       item
         Width = 150
@@ -58,17 +59,17 @@ object Form1: TForm1
     OnStartDrag = Shape1StartDrag
   end
   object Panel1: TPanel
-    Left = 627
-    Height = 657
-    Top = 0
+    Left = 622
+    Height = 647
+    Top = 5
     Width = 150
     Align = alRight
-    ClientHeight = 657
+    ClientHeight = 647
     ClientWidth = 150
     TabOrder = 1
     object MSourceCode: TMemo
       Left = 16
-      Height = 655
+      Height = 645
       Top = 1
       Width = 133
       Align = alClient
@@ -78,7 +79,7 @@ object Form1: TForm1
     object BRenderManual: TButton
       Left = 97
       Height = 25
-      Top = 630
+      Top = 620
       Width = 51
       Anchors = [akRight, akBottom]
       Caption = 'Render'
@@ -87,7 +88,7 @@ object Form1: TForm1
     end
     object Panel2: TPanel
       Left = 1
-      Height = 655
+      Height = 645
       Top = 1
       Width = 15
       Align = alLeft
@@ -98,7 +99,7 @@ object Form1: TForm1
       Left = 48
       Height = 25
       Hint = 'Prevent your ZPL code from being overwritten'
-      Top = 630
+      Top = 620
       Width = 48
       Anchors = [akRight, akBottom]
       Caption = 'Locked'
