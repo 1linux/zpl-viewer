@@ -44,7 +44,7 @@
 ; MUI end ------
 
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
-OutFile "Setup.exe"
+OutFile "ZPLViewerInstaller.exe"
 InstallDir "$PROGRAMFILES\ZPL-Viewer"
 InstallDirRegKey HKLM "${PRODUCT_DIR_REGKEY}" ""
 ShowInstDetails show
@@ -55,15 +55,17 @@ Function .onInit
 FunctionEnd
 
 Section "Hauptgruppe" SEC01
+  ; Alle relativen Pfade relativ zum Skriptordner machen
+  !ifdef __FILEDIR
+    !cd "${__FILEDIR}"
+  !endif
   SetOutPath "$INSTDIR"
   SetOverwrite ifnewer
   File "zplview.exe"
   CreateDirectory "$INSTDIR\languages"
   SetOutPath "$INSTDIR\languages"
-  File "languages\zplview.en.po"
-  File "languages\zplview.en.mo"
-  File "languages\zplview.fr.po"
-  File "languages\zplview.fr.mo"
+  File /r "po\*.po"
+  File /r "po\*.mo"
   CreateDirectory "$SMPROGRAMS\ZPL-Viewer"
   CreateDirectory "$SMPROGRAMS\languages"
   CreateShortCut "$SMPROGRAMS\ZPL-Viewer\ZPL-Viewer.lnk" "$INSTDIR\zplview.exe"
