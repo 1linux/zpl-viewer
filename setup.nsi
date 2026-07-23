@@ -62,6 +62,9 @@ Section "Hauptgruppe" SEC01
   SetOutPath "$INSTDIR"
   SetOverwrite ifnewer
   File "zplview.exe"
+  ; OpenSSL fuer den HTTPS-Zugriff auf die Labelary-API (32-bit, passend zur EXE)
+  File "ssl\libssl-1_1.dll"
+  File "ssl\libcrypto-1_1.dll"
   CreateDirectory "$INSTDIR\languages"
   SetOutPath "$INSTDIR\languages"
   File /r "po\*.po"
@@ -96,7 +99,7 @@ FunctionEnd
 
 Function un.onInit
 !insertmacro MUI_UNGETLANGUAGE
-  MessageBox MB_ICONQUESTION|MB_YESNO|MB_DEFBUTTON2 "Möchten Sie $(^Name) und alle seinen Komponenten deinstallieren?" IDYES +2
+  MessageBox MB_ICONQUESTION|MB_YESNO|MB_DEFBUTTON2 "Mï¿½chten Sie $(^Name) und alle seinen Komponenten deinstallieren?" IDYES +2
   Abort
 FunctionEnd
 
@@ -104,6 +107,8 @@ Section Uninstall
   SimpleFC::RemovePort 9100 6
   Delete "$INSTDIR\uninst.exe"
   Delete "$INSTDIR\zplview.exe"
+  Delete "$INSTDIR\libssl-1_1.dll"
+  Delete "$INSTDIR\libcrypto-1_1.dll"
 
   Delete "$SMPROGRAMS\ZPL-Viewer\Uninstall.lnk"
   Delete "$DESKTOP\ZPL-Viewer.lnk"

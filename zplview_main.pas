@@ -6,7 +6,8 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
-  StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,zplview_settings,dateutils,
+  StdCtrls, ComCtrls, Sockets, ssockets,fphttpclient,openssl,opensslsockets,
+  zplview_settings,dateutils,
   INIFiles,Printers,lazlogger,DefaultTranslator;
 type
 
@@ -426,18 +427,71 @@ begin
 
 end;
 
+// Antwortkörper als Klartext - Labelary meldet Fehler als reinen Text
+function ResponseAsText(S: TMemoryStream; MaxLen: Integer = 2000): string;
+var n: Integer;
+begin
+  Result:='';
+  if (S=nil) or (S.Size=0) then exit;
+  n:=S.Size;
+  if n>MaxLen then n:=MaxLen;
+  SetString(Result, PAnsiChar(S.Memory), n);
+  Result:=Trim(Result);
+  if S.Size>MaxLen then Result:=Result+' ...';
+end;
+
+// Vollständigkeitsprüfung: PNG-Signatur am Anfang, IEND-Chunk am Ende.
+// Fängt abgeschnittene Antworten ab, bevor der zlib-Dekoder mit einem
+// nichtssagenden 'data error' aussteigt.
+function IsCompletePng(S: TMemoryStream): Boolean;
+const
+  PNG_SIG : array[0..7] of Byte = ($89,$50,$4E,$47,$0D,$0A,$1A,$0A);
+  PNG_END : array[0..7] of Byte = ($49,$45,$4E,$44,$AE,$42,$60,$82);
+var head,tail: array[0..7] of Byte;
+begin
+  Result:=False;
+  if (S=nil) or (S.Size<16) then exit;
+  S.Position:=0;
+  S.Read(head,8);
+  S.Position:=S.Size-8;
+  S.Read(tail,8);
+  S.Position:=0;
+  Result:=(CompareByte(head,PNG_SIG,8)=0) and (CompareByte(tail,PNG_END,8)=0);
+end;
+
+// Rohantwort wegschreiben, damit ein Fehlerfall nachträglich analysierbar ist
+function DumpResponse(S: TMemoryStream): string;
+begin
+  Result:=IncludeTrailingPathDelimiter(GetTempDir)+
+          'zplview_response_'+FormatDateTime('yyyymmdd_hhnnss',Now)+'.bin';
+  try
+    S.Position:=0;
+    S.SaveToFile(Result);
+    S.Position:=0;
+  except
+    Result:='';
+  end;
+end;
+
 procedure TForm1.GetLabelaryData;
 var FPHTTPClient: TFPHTTPClient;
     Fmt,URL,dpi: String;
     FmtSet:TFormatSettings;
     PostData: TMemoryStream;
     PngData: TMemoryStream;
-    //filename:string;
-    errormsg:string;
+    errormsg,dumpfile,retry:string;
 begin
   Image1.Picture.Clear;
   Image1.Invalidate;
   Application.ProcessMessages;
+
+  if not InitSSLInterface then begin
+    ShowMessage('OpenSSL konnte nicht geladen werden.'+LineEnding+
+      'libssl-1_1.dll und libcrypto-1_1.dll müssen im Programmverzeichnis liegen.');
+    exit;
+  end;
+
+  URL:='';
   FPHTTPClient := TFPHTTPClient.Create(nil);
   PostData := TMemoryStream.Create;
   PngData := TMemoryStream.Create;
@@ -458,30 +512,63 @@ begin
       end;
       FmtSet := DefaultFormatSettings;
       FmtSet.DecimalSeparator := '.';
-      Fmt:='http://api.labelary.com/v1/printers/%s/labels/%nx%n/0/';
-      //URL:='http://api.labelary.com/v1/printers/8dpmm/labels/6x6/0/';
+      Fmt:='https://api.labelary.com/v1/printers/%s/labels/%nx%n/0/';
       URL:=Format(Fmt,[dpi,settings.width,settings.height],FmtSet);
       FPHTTPClient.Post(URL,PngData);
       PngData.Position := 0;
-      if FPHTTPClient.ResponseStatusCode=200 then
-      begin
-        Image1.Picture.LoadFromStream(PngData);
-        inc(jobCnt);
-        StatusBar1.Panels[0].Text:=format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
-        if settings.save then SavePng;
-        if settings.print then RePrint;
-      end
-      else begin
-        if PngData.Size<100 then begin
-          SetString(errormsg, PAnsiChar(PngData.Memory), PngData.Size);
-          ShowMessage('Labelary Error:'+errormsg);
-        end
-        else
-          ShowMessage('Labelary Error:'+FPHTTPClient.ResponseStatusText)
+
+      // 1) HTTP-Fehler: Labelarys Klartextmeldung immer vollständig zeigen
+      if FPHTTPClient.ResponseStatusCode<>200 then begin
+        errormsg:=ResponseAsText(PngData);
+        if errormsg='' then
+          errormsg:='(keine Meldung) '+FPHTTPClient.ResponseStatusText;
+        retry:=TFPHTTPClient.GetHeader(FPHTTPClient.ResponseHeaders,'Retry-After');
+        if retry<>'' then
+          errormsg:=errormsg+LineEnding+LineEnding+
+                    'Wiederholung frühestens in '+retry+' Sekunden möglich.';
+        ShowMessage(Format('Labelary Error (HTTP %d):'+LineEnding+'%s',
+                    [FPHTTPClient.ResponseStatusCode,errormsg]));
+        exit;
       end;
+
+      // 2) HTTP 200, aber keine vollständige PNG-Datei
+      if not IsCompletePng(PngData) then begin
+        dumpfile:=DumpResponse(PngData);
+        errormsg:=Format('Labelary meldet HTTP 200, lieferte aber kein vollständiges PNG.'+
+                  LineEnding+'Empfangen: %d Bytes.',[PngData.Size]);
+        if PngData.Size>0 then
+          errormsg:=errormsg+LineEnding+LineEnding+'Anfang der Antwort:'+LineEnding+
+                    ResponseAsText(PngData,200);
+        if dumpfile<>'' then
+          errormsg:=errormsg+LineEnding+LineEnding+'Rohdaten: '+dumpfile;
+        ShowMessage(errormsg);
+        exit;
+      end;
+
+      // 3) PNG ist vollständig - Dekodierfehler trotzdem sauber melden
+      PngData.Position := 0;
+      try
+        Image1.Picture.LoadFromStream(PngData);
+      except
+        on E: Exception do begin
+          dumpfile:=DumpResponse(PngData);
+          errormsg:=Format('PNG konnte nicht dekodiert werden (%s: %s).'+
+                    LineEnding+'Empfangen: %d Bytes.',[E.ClassName,E.Message,PngData.Size]);
+          if dumpfile<>'' then
+            errormsg:=errormsg+LineEnding+LineEnding+'Rohdaten: '+dumpfile;
+          ShowMessage(errormsg);
+          exit;
+        end;
+      end;
+
+      inc(jobCnt);
+      StatusBar1.Panels[0].Text:=format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
+      if settings.save then SavePng;
+      if settings.print then RePrint;
     except
       on E: exception do
-        ShowMessage(E.Message);
+        ShowMessage('Verbindung zu Labelary fehlgeschlagen:'+LineEnding+
+                    E.ClassName+': '+E.Message+LineEnding+LineEnding+'URL: '+URL);
     end;
   finally
     FreeAndNil(PostData);
