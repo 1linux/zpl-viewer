@@ -1,0 +1,24 @@
+# Standard: Git erkennt Textdateien selbst und speichert sie intern immer mit LF
+* text=auto
+
+# Lazarus/FPC-Quellen: im Arbeitsverzeichnis CRLF, so wie die IDE sie schreibt.
+# Verhindert, dass ein Speichern in Lazarus die komplette Datei als geaendert zeigt.
+*.pas  text eol=crlf
+*.lpr  text eol=crlf
+*.lpi  text eol=crlf
+*.lps  text eol=crlf
+*.lfm  text eol=crlf
+*.inc  text eol=crlf
+*.nsi  text eol=crlf
+
+# Uebersetzungen: gettext-Werkzeuge erwarten LF
+*.po   text eol=lf
+*.pot  text eol=lf
+
+# Binaerdateien - niemals konvertieren
+*.mo   binary
+*.dll  binary
+*.exe  binary
+*.res  binary
+*.ico  binary
+*.bmp  binary
