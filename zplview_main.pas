@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
   StdCtrls, ComCtrls, Sockets, ssockets, fphttpclient, openssl, opensslsockets,
   zplview_settings, dateutils,
-  INIFiles, Printers, lazlogger, DefaultTranslator;
+  INIFiles, Printers, lazlogger, DefaultTranslator, LCLType;
 
 const
   MAX_ZPL_SIZE         = 4*1024*1024; // Obergrenze fuer einen ZPL-Job (Bytes)
@@ -18,6 +18,8 @@ const
   ACCEPT_IDLE_TIMEOUT  = 20;          // ms, die ein Timer-Tick im accept() wartet
   RULER_GRIP           = 15;          // Groesse des Lineal-Anfassers (Pixel)
   RAW_FILENAME         = 'rawdata.txt';
+  RATE_LIMIT_RETRIES   = 3;           // Wiederholungen bei HTTP 429 (Labelary-Ratenlimit)
+  RATE_LIMIT_MAX_WAIT  = 5;           // s, laengste Wartezeit pro Wiederholung
 
 resourcestring
   rsSslMissing        = 'OpenSSL konnte nicht geladen werden.'+LineEnding+
@@ -42,7 +44,10 @@ resourcestring
   rsServerOff         = 'Port %d: aus';
   rsJobTooLarge       = 'Empfangener Job ist größer als %d MB und wurde verworfen.';
   rsTextTooLarge      = 'Der ZPL-Code ist größer als %d MB.';
-  rsLabelOfTotal      = '  [1/%d]';
+  rsLabelPos          = 'Etikett %d/%d';
+  rsLabelLoading      = 'Lade Etikett %d/%d ...';
+  rsLabelFailed       = 'Etikett %d/%d konnte nicht geladen werden.'+LineEnding+LineEnding+'%s';
+  rsOutputAborted     = 'Speichern/Drucken wurde abgebrochen.';
   rsSaveSettingsFailed= 'Einstellungen konnten nicht gespeichert werden:'+LineEnding+'%s'+LineEnding+'%s';
 
 type
@@ -56,8 +61,11 @@ type
   { TForm1 }
 
   TForm1 = class(TForm)
+    BLabelNext: TButton;
+    BLabelPrev: TButton;
     BRenderManual: TButton;
     Image1: TImage;
+    LLabelPos: TLabel;
     MainMenu1: TMainMenu;
     MSourceCode: TMemo;
     MenuItem1: TMenuItem;
@@ -66,13 +74,17 @@ type
     AcceptTimer: TTimer;
     Panel1: TPanel;
     Panel2: TPanel;
+    PanelNav: TPanel;
     Shape1: TShape;
     StatusBar1: TStatusBar;
     TBLock: TToggleBox;
     procedure AcceptTimerTimer(Sender: TObject);
+    procedure BLabelNextClick(Sender: TObject);
+    procedure BLabelPrevClick(Sender: TObject);
     procedure BRenderManualClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
+    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure Image1DragDrop(Sender, Source: TObject; X, Y: Integer);
     procedure Image1DragOver(Sender, Source: TObject; X, Y: Integer;
       State: TDragState; var Accept: Boolean);
@@ -99,12 +111,20 @@ type
     jobCnt: Integer;
     inifile  : string;
     FBusy : Boolean;           // verhindert verschachteltes Rendern
+    FLabels: array of TMemoryStream; // PNG je Etikett des Jobs, nil = noch nicht geladen
+    FLabelIndex: Integer;      // angezeigtes Etikett (0-basiert)
     function  StartServer(const ABindAdr: string; APort: Integer): Boolean;
     procedure StopServer;
     procedure ReadJetData(Sender: TObject; DataStream: TSocketStream);
-    procedure GetLabelaryData;
-    function  FetchLabelaryPng(PngData: TMemoryStream; out LabelCount: Integer;
-                               out ErrorMsg: string): Boolean;
+    procedure GetLabelaryData(AOutput: Boolean; AKeepIndex: Boolean = False);
+    function  FetchLabelaryPng(Index: Integer; PngData: TMemoryStream;
+                               out LabelCount: Integer; out ErrorMsg: string): Boolean;
+    function  LoadLabel(Index: Integer; out ErrorMsg: string): Boolean;
+    function  DisplayLabel(Index: Integer): Boolean;
+    procedure GotoLabel(Index: Integer);
+    procedure ClearLabels;
+    procedure UpdateLabelNav;
+    function  NeedsAllLabels: Boolean;
     procedure NothingHappened(Sender: TObject);
     procedure LoadSettings;
     procedure SaveSettings;
@@ -115,7 +135,7 @@ type
     function  GetLANIp():string;
     function  OutputDir: string;
     procedure RePrint;
-    procedure SavePng;
+    procedure SavePngs;
     procedure SaveRaw(const data:string);
     function  ImageRect(out R: TRect): Boolean;
     function  ScreenToPicture(Kind: TRulerKind; ScreenPos: Integer; const R: TRect): Integer;
@@ -231,6 +251,9 @@ begin
   rulerDragKind:=rkNone;
   RulersVisible:= True;
   Panel1.Width:=15;
+  SetLength(FLabels,0);
+  FLabelIndex:=0;
+  UpdateLabelNav;
 
   inifile:=IniFileName();
   ResetSettings;
@@ -243,6 +266,35 @@ end;
 procedure TForm1.FormDestroy(Sender: TObject);
 begin
   StopServer;
+  ClearLabels;
+end;
+
+// Blaettern per Tastatur - aber nicht, solange im ZPL-Editor getippt wird.
+// Ist das Code-Panel eingeklappt, behaelt der Editor oft trotzdem den Fokus;
+// dann gehoeren die Tasten der Navigation.
+procedure TForm1.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if (Shift<>[]) or (Length(FLabels)<2) then exit;
+  if (ActiveControl is TCustomEdit) and (Panel1.Width>=50) then exit;
+  case Key of
+    VK_LEFT, VK_PRIOR: GotoLabel(FLabelIndex-1);
+    VK_RIGHT, VK_NEXT: GotoLabel(FLabelIndex+1);
+    VK_HOME:           GotoLabel(0);
+    VK_END:            GotoLabel(High(FLabels));
+  else
+    exit;
+  end;
+  Key:=0;
+end;
+
+procedure TForm1.BLabelPrevClick(Sender: TObject);
+begin
+  GotoLabel(FLabelIndex-1);
+end;
+
+procedure TForm1.BLabelNextClick(Sender: TObject);
+begin
+  GotoLabel(FLabelIndex+1);
 end;
 
 { ---- Lineale ---------------------------------------------------------- }
@@ -431,7 +483,8 @@ begin
 
   SaveSettings;
   UpdateStatusInfo;
-  if zpldata<>'' then GetLabelaryData;
+  // Nur neu anzeigen - Speichern/Drucken passiert beim Empfang eines Jobs
+  if zpldata<>'' then GetLabelaryData(False, True);
 end;
 
 procedure TForm1.MenuItem3Click(Sender: TObject);
@@ -463,7 +516,7 @@ begin
     if rotation>270 then rotation:=0;
   end;
   UpdateStatusInfo;
-  if zpldata<>'' then GetLabelaryData;
+  if zpldata<>'' then GetLabelaryData(False, True);
 end;
 
 procedure TForm1.BRenderManualClick(Sender: TObject);
@@ -476,7 +529,7 @@ begin
     exit;
   end;
   zpldata:=s;
-  GetLabelaryData;
+  GetLabelaryData(True);
 end;
 
 { ---- TCP-Empfang ---------------------------------------------------------- }
@@ -553,7 +606,7 @@ begin
     TBLock.Checked:=false;     // OnChange des Memos setzt den Lock sonst automatisch
   end;
   if settings.saverawdata then SaveRaw(zpldata);
-  GetLabelaryData;
+  GetLabelaryData(True);
 end;
 
 { ---- Ausgabe ---------------------------------------------------------- }
@@ -566,24 +619,36 @@ begin
     Result:=IncludeTrailingPathDelimiter(SetDirSeparators(settings.savepath));
 end;
 
-procedure TForm1.SavePng;
+// Speichert alle Etiketten des Jobs: <unixzeit>.png bzw. bei mehreren
+// Etiketten <unixzeit>_1.png, <unixzeit>_2.png, ...
+procedure TForm1.SavePngs;
 var
-  base, filename: string;
-  n: Integer;
+  base, fileBase, filename: string;
+  i, n: Integer;
 begin
   base:=OutputDir+IntToStr(DateTimeToUnix(Now));
-  filename:=base+'.png';
-  n:=1;
-  // mehrere Jobs in derselben Sekunde duerfen sich nicht ueberschreiben
-  while FileExists(filename) do begin
-    filename:=Format('%s_%d.png',[base,n]);
-    inc(n);
-  end;
-  try
-    Image1.Picture.SaveToFile(filename);
-  except
-    on E: Exception do
-      ShowMessage(Format(rsSavePngFailed,[filename,E.Message]));
+  for i:=0 to High(FLabels) do
+  begin
+    if FLabels[i]=nil then continue;
+    if Length(FLabels)>1 then
+      fileBase:=Format('%s_%d',[base,i+1])
+    else
+      fileBase:=base;
+    // mehrere Jobs in derselben Sekunde duerfen sich nicht ueberschreiben
+    filename:=fileBase+'.png';
+    n:=1;
+    while FileExists(filename) do begin
+      filename:=Format('%s-%d.png',[fileBase,n]);
+      inc(n);
+    end;
+    try
+      FLabels[i].SaveToFile(filename);   // Originaldaten von Labelary, ohne Neukodierung
+    except
+      on E: Exception do begin
+        ShowMessage(Format(rsSavePngFailed,[filename,E.Message]));
+        exit;
+      end;
+    end;
   end;
 end;
 
@@ -606,10 +671,14 @@ begin
   end;
 end;
 
+// Raw: der komplette Job geht unveraendert an den Drucker.
+// Sonst: jedes Etikett als eigene Seite eines Druckauftrags, im Massstab 1:1.
 procedure TForm1.RePrint;
 var
-  p:integer;
+  p, i: integer;
   written: Integer;
+  pic: TPicture;
+  firstPage: Boolean;
 begin
   p:=Printer.Printers.IndexOf(settings.printer);
   if p<0 then begin
@@ -620,27 +689,42 @@ begin
     ShowMessage(rsNothingToPrint);
     exit;
   end;
-  if (not settings.printraw) and (Image1.Picture.Graphic=nil) then exit;
+  if (not settings.printraw) and (Length(FLabels)=0) then exit;
+  pic:=TPicture.Create;
   try
-    Printer.PrinterIndex := p;
-    if Printer.Printing then Printer.Abort;
-    Printer.Title := 'ZPL-View reprint';
-    Printer.RawMode:=settings.printraw;
-    Printer.BeginDoc;
     try
-      if settings.printraw then
-        Printer.Write(zpldata[1], Length(zpldata), written)
-      else
-        Printer.Canvas.StretchDraw(Classes.Rect(0,0,
-          Image1.Picture.Graphic.Width*Printer.XDPI div settings.resolution,
-          Image1.Picture.Graphic.Height*Printer.YDPI div settings.resolution),
-          Image1.Picture.Graphic);
-    finally
-      Printer.EndDoc;
+      Printer.PrinterIndex := p;
+      if Printer.Printing then Printer.Abort;
+      Printer.Title := 'ZPL-View reprint';
+      Printer.RawMode:=settings.printraw;
+      Printer.BeginDoc;
+      try
+        if settings.printraw then
+          Printer.Write(zpldata[1], Length(zpldata), written)
+        else begin
+          firstPage:=True;
+          for i:=0 to High(FLabels) do
+          begin
+            if FLabels[i]=nil then continue;
+            FLabels[i].Position:=0;
+            pic.LoadFromStream(FLabels[i]);
+            if not firstPage then Printer.NewPage;
+            firstPage:=False;
+            Printer.Canvas.StretchDraw(Classes.Rect(0,0,
+              pic.Width*Printer.XDPI div settings.resolution,
+              pic.Height*Printer.YDPI div settings.resolution),
+              pic.Graphic);
+          end;
+        end;
+      finally
+        Printer.EndDoc;
+      end;
+    except
+      on E: Exception do
+        ShowMessage(Format(rsPrintFailed,[E.Message]));
     end;
-  except
-    on E: Exception do
-      ShowMessage(Format(rsPrintFailed,[E.Message]));
+  finally
+    pic.Free;
   end;
 end;
 
@@ -692,15 +776,16 @@ begin
   end;
 end;
 
-// Holt das PNG fuer zpldata von Labelary. Liefert False und eine
-// Fehlermeldung, wenn kein darstellbares PNG empfangen wurde.
-function TForm1.FetchLabelaryPng(PngData: TMemoryStream; out LabelCount: Integer;
-  out ErrorMsg: string): Boolean;
+// Holt das PNG des Etiketts Nr. Index (0-basiert) aus zpldata von Labelary.
+// Liefert False und eine Fehlermeldung, wenn kein vollstaendiges PNG kam.
+function TForm1.FetchLabelaryPng(Index: Integer; PngData: TMemoryStream;
+  out LabelCount: Integer; out ErrorMsg: string): Boolean;
 var
   Client: TFPHTTPClient;
   PostData: TMemoryStream;
   URL, dpi, retry, dumpfile: string;
   FmtSet: TFormatSettings;
+  attempt, wait: Integer;
 begin
   Result:=False;
   ErrorMsg:='';
@@ -722,28 +807,41 @@ begin
   end;
   FmtSet := DefaultFormatSettings;
   FmtSet.DecimalSeparator := '.';
-  URL:=Format('https://api.labelary.com/v1/printers/%s/labels/%sx%s/0/',
-              [dpi, FloatToStr(settings.width,FmtSet), FloatToStr(settings.height,FmtSet)]);
+  URL:=Format('https://api.labelary.com/v1/printers/%s/labels/%sx%s/%d/',
+              [dpi, FloatToStr(settings.width,FmtSet), FloatToStr(settings.height,FmtSet), Index]);
 
   Client := TFPHTTPClient.Create(nil);
   PostData := TMemoryStream.Create;
   try
-    try
-      Client.AllowRedirect := True;
-      Client.ConnectTimeout := HTTP_CONNECT_TIMEOUT;
-      Client.IOTimeout := HTTP_IO_TIMEOUT;
-      if zpldata<>'' then PostData.WriteBuffer(zpldata[1],Length(zpldata));
+    Client.AllowRedirect := True;
+    Client.ConnectTimeout := HTTP_CONNECT_TIMEOUT;
+    Client.IOTimeout := HTTP_IO_TIMEOUT;
+    if zpldata<>'' then PostData.WriteBuffer(zpldata[1],Length(zpldata));
+    Client.RequestBody:=PostData;
+    Client.AddHeader('Accept','image/png');
+    Client.AddHeader('X-Rotation',IntToStr(settings.rotation));
+
+    // Beim Abruf aller Etiketten eines Jobs kann Labelarys Ratenlimit
+    // greifen (HTTP 429) - dann kurz warten und erneut versuchen.
+    attempt:=0;
+    repeat
+      inc(attempt);
+      PngData.Clear;
       PostData.Position := 0;
-      Client.RequestBody:=PostData;
-      Client.AddHeader('Accept','image/png');
-      Client.AddHeader('X-Rotation',IntToStr(settings.rotation));
-      Client.Post(URL,PngData);
-    except
-      on E: Exception do begin
-        ErrorMsg:=Format(rsConnectFailed,[E.ClassName,E.Message,URL]);
-        exit;
+      try
+        Client.Post(URL,PngData);
+      except
+        on E: Exception do begin
+          ErrorMsg:=Format(rsConnectFailed,[E.ClassName,E.Message,URL]);
+          exit;
+        end;
       end;
-    end;
+      if (Client.ResponseStatusCode<>429) or (attempt>RATE_LIMIT_RETRIES) then break;
+      wait:=StrToIntDef(TFPHTTPClient.GetHeader(Client.ResponseHeaders,'Retry-After'),1);
+      if wait<1 then wait:=1;
+      if wait>RATE_LIMIT_MAX_WAIT then wait:=RATE_LIMIT_MAX_WAIT;
+      Sleep(wait*1000);
+    until False;
     PngData.Position := 0;
 
     // 1) HTTP-Fehler: Labelarys Klartextmeldung immer vollständig zeigen
@@ -758,8 +856,8 @@ begin
       exit;
     end;
 
-    // Labelary rendert nur das angeforderte Etikett (Index 0) und meldet
-    // die Gesamtzahl im Header X-Total-Count.
+    // Labelary rendert nur das angeforderte Etikett und meldet die
+    // Gesamtzahl der Etiketten im Header X-Total-Count.
     LabelCount:=StrToIntDef(TFPHTTPClient.GetHeader(Client.ResponseHeaders,'X-Total-Count'),1);
   finally
     PostData.Free;
@@ -777,34 +875,124 @@ begin
       ErrorMsg:=ErrorMsg+LineEnding+LineEnding+Format(rsRawDataFile,[dumpfile]);
     exit;
   end;
-
-  // 3) PNG ist vollständig - Dekodierfehler trotzdem sauber melden
   PngData.Position := 0;
-  try
-    Image1.Picture.LoadFromStream(PngData);
-  except
-    on E: Exception do begin
-      dumpfile:=DumpResponse(PngData);
-      ErrorMsg:=Format(rsPngDecodeFailed,[E.ClassName,E.Message,PngData.Size]);
-      if dumpfile<>'' then
-        ErrorMsg:=ErrorMsg+LineEnding+LineEnding+Format(rsRawDataFile,[dumpfile]);
-      exit;
-    end;
-  end;
   Result:=True;
 end;
 
-procedure TForm1.GetLabelaryData;
+{ ---- Etiketten eines Jobs ---------------------------------------------------- }
+
+procedure TForm1.ClearLabels;
+var i: Integer;
+begin
+  for i:=0 to High(FLabels) do
+    FreeAndNil(FLabels[i]);
+  SetLength(FLabels,0);
+  FLabelIndex:=0;
+end;
+
+// Alle Etiketten werden nur gebraucht, wenn sie gespeichert oder als Bild
+// gedruckt werden. Beim Raw-Druck geht ohnehin der komplette Job raus.
+function TForm1.NeedsAllLabels: Boolean;
+begin
+  Result:=settings.save or (settings.print and not settings.printraw);
+end;
+
+// Laedt Etikett Index in den Zwischenspeicher, falls noch nicht vorhanden.
+// Der erste Abruf eines Jobs legt ueber X-Total-Count die Anzahl fest.
+function TForm1.LoadLabel(Index: Integer; out ErrorMsg: string): Boolean;
 var
-  PngData: TMemoryStream;
-  errormsg, status: string;
-  labelCount: Integer;
+  png: TMemoryStream;
+  count: Integer;
+begin
+  ErrorMsg:='';
+  if (Index>=0) and (Index<Length(FLabels)) and (FLabels[Index]<>nil) then
+    exit(True);
+  png:=TMemoryStream.Create;
+  if not FetchLabelaryPng(Index, png, count, ErrorMsg) then begin
+    png.Free;
+    exit(False);
+  end;
+  if count<1 then count:=1;
+  if Length(FLabels)=0 then SetLength(FLabels,count);
+  if Index>High(FLabels) then SetLength(FLabels,Index+1);
+  FreeAndNil(FLabels[Index]);
+  FLabels[Index]:=png;
+  Result:=True;
+end;
+
+// Zeigt ein bereits geladenes Etikett an
+function TForm1.DisplayLabel(Index: Integer): Boolean;
+var dumpfile, errormsg: string;
+begin
+  Result:=False;
+  if (Index<0) or (Index>High(FLabels)) or (FLabels[Index]=nil) then exit;
+  FLabels[Index].Position:=0;
+  try
+    Image1.Picture.LoadFromStream(FLabels[Index]);
+  except
+    on E: Exception do begin
+      Image1.Picture.Clear;
+      dumpfile:=DumpResponse(FLabels[Index]);
+      errormsg:=Format(rsPngDecodeFailed,[E.ClassName,E.Message,FLabels[Index].Size]);
+      if dumpfile<>'' then
+        errormsg:=errormsg+LineEnding+LineEnding+Format(rsRawDataFile,[dumpfile]);
+      ShowMessage(errormsg);
+      exit;
+    end;
+  end;
+  FLabelIndex:=Index;
+  UpdateLabelNav;
+  Result:=True;
+end;
+
+procedure TForm1.UpdateLabelNav;
+var n: Integer;
+begin
+  n:=Length(FLabels);
+  PanelNav.Visible:=n>1;
+  LLabelPos.Caption:=Format(rsLabelPos,[FLabelIndex+1,n]);
+  BLabelPrev.Enabled:=FLabelIndex>0;
+  BLabelNext.Enabled:=FLabelIndex<n-1;
+end;
+
+// Blaettern: zeigt nur an - kein erneutes Speichern/Drucken, kein Jobzaehler
+procedure TForm1.GotoLabel(Index: Integer);
+var errormsg: string;
+    ok: Boolean;
+begin
+  if FBusy or (Index<0) or (Index>High(FLabels)) or (Index=FLabelIndex) then exit;
+  FBusy:=True;
+  try
+    Screen.Cursor:=crHourGlass;
+    try
+      ok:=LoadLabel(Index, errormsg);
+    finally
+      Screen.Cursor:=crDefault;
+    end;
+    if ok then
+      DisplayLabel(Index)
+    else
+      ShowMessage(Format(rsLabelFailed,[Index+1,Length(FLabels),errormsg]));
+  finally
+    FBusy:=False;
+  end;
+end;
+
+// Rendert zpldata. AOutput: zusaetzlich speichern/drucken (neuer Job).
+// AKeepIndex: angezeigtes Etikett beibehalten (z. B. nach Rotation).
+procedure TForm1.GetLabelaryData(AOutput: Boolean; AKeepIndex: Boolean = False);
+var
+  errormsg: string;
+  idx, i: Integer;
   ok: Boolean;
 begin
   if FBusy or (zpldata='') then exit;
+  idx:=0;
+  if AKeepIndex then idx:=FLabelIndex;
   FBusy:=True;
-  PngData := TMemoryStream.Create;
   try
+    ClearLabels;
+    UpdateLabelNav;
     Image1.Picture.Clear;
     // Sofort neu zeichnen, ohne die Nachrichtenschleife zu pumpen
     // (Application.ProcessMessages haette hier Reentrancy ermoeglicht).
@@ -812,7 +1000,10 @@ begin
 
     Screen.Cursor:=crHourGlass;
     try
-      ok:=FetchLabelaryPng(PngData, labelCount, errormsg);
+      // Etikett 1 liefert auch die Anzahl der Etiketten im Job
+      ok:=LoadLabel(0, errormsg);
+      if ok and (idx>0) then
+        if (idx>High(FLabels)) or not LoadLabel(idx, errormsg) then idx:=0;
     finally
       Screen.Cursor:=crDefault;
     end;
@@ -820,16 +1011,40 @@ begin
       ShowMessage(errormsg);
       exit;
     end;
+    if not DisplayLabel(idx) then exit;
 
     inc(jobCnt);
-    status:=Format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
-    if labelCount>1 then status:=status+Format(rsLabelOfTotal,[labelCount]);
-    StatusBar1.Panels[0].Text:=status;
+    StatusBar1.Panels[0].Text:=Format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
+    if not AOutput then exit;
 
-    if settings.save then SavePng;
+    // Fuer Speichern/Bilddruck die restlichen Etiketten nachladen.
+    // Schlaegt eines fehl, wird gar nichts ausgegeben (kein halber Job).
+    if NeedsAllLabels and (Length(FLabels)>1) then
+    begin
+      Screen.Cursor:=crHourGlass;
+      try
+        for i:=0 to High(FLabels) do
+        begin
+          if FLabels[i]<>nil then continue;
+          StatusBar1.Panels[0].Text:=Format(rsLabelLoading,[i+1,Length(FLabels)]);
+          StatusBar1.Update;
+          if not LoadLabel(i, errormsg) then begin
+            Screen.Cursor:=crDefault;
+            StatusBar1.Panels[0].Text:=Format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
+            ShowMessage(Format(rsLabelFailed,[i+1,Length(FLabels),errormsg])+
+                        LineEnding+LineEnding+rsOutputAborted);
+            exit;
+          end;
+        end;
+      finally
+        Screen.Cursor:=crDefault;
+      end;
+      StatusBar1.Panels[0].Text:=Format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
+    end;
+
+    if settings.save then SavePngs;
     if settings.print then RePrint;
   finally
-    PngData.Free;
     FBusy:=False;
   end;
 end;

@@ -120,7 +120,7 @@ msgid "Bind Adresse"
 msgstr ""
 
 #: tformsettings.label7.caption
-msgid "ZPL Viewer 0.7"
+msgid "ZPL Viewer 0.8"
 msgstr ""
 
 #: tformsettings.rgengine.caption

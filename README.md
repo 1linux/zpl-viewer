@@ -14,8 +14,9 @@ Rendering is done by the [labelary.com](https://labelary.com) REST API, which is
 - Renders labels at 152, 203, 300 or 600 dpi, any label size up to 15 × 15 inch, rotated in 90° steps
 - Code panel: view the received ZPL, edit it and re-render it. A lock button keeps your edits from being overwritten by the next incoming job.
 - Rulers to check positions on the label (shown in printer dots)
-- Optionally saves every label as PNG and/or the raw job data to a folder
-- Optionally forwards every job to a real printer, either as a 1:1 scaled image or as raw ZPL
+- Jobs with several labels: browse through them with the arrow buttons or keys
+- Optionally saves every label of a job as PNG and/or the raw job data to a folder
+- Optionally forwards every job to a real printer, either as raw ZPL or as 1:1 scaled images (one page per label)
 - Clear error messages for network problems and Labelary errors
 - User interface in German, English and French
 
@@ -40,6 +41,7 @@ Use `127.0.0.1` rather than `localhost`: on systems with Docker or WSL, `localho
 |---|---|
 | Settings (resolution, label size, port, saving, forwarding) | menu *Datei → Einstellungen* (*Settings* in the English UI) |
 | Rotate the label by 90° | click the status bar |
+| Browse a job with several labels | `<` / `>` buttons above the status bar, or the arrow keys (Home / End for first / last) |
 | Show the code panel | click the narrow strip at the right window edge |
 | Re-render edited ZPL | *Render* button in the code panel |
 | Add a vertical / horizontal ruler | drag from the green square in the top-left corner to the right / downwards |
@@ -48,7 +50,9 @@ Use `127.0.0.1` rather than `localhost`: on systems with Docker or WSL, `localho
 
 Settings are stored in `%APPDATA%\zplview.ini`.
 
-Limitations: if a job contains several labels, only the first one is shown; the status bar then shows e.g. `[1/3]`. Jobs larger than 4 MB are rejected.
+Saved PNGs are named after the time of the job (`<unix time>.png`, or `<unix time>_1.png`, `_2.png`, ... for several labels).
+
+Limitations: each label is a separate request to Labelary, so saving or printing large batches takes a moment and may hit Labelary's rate limit (ZPL-Viewer waits and retries automatically). Jobs larger than 4 MB are rejected.
 
 ## Building from source
 - [Lazarus](https://www.lazarus-ide.org) 2.2 with Free Pascal 3.2, target Win32 (i386)

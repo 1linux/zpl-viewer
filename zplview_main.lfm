@@ -8,8 +8,10 @@ object Form1: TForm1
   ClientHeight = 680
   ClientWidth = 777
   Menu = MainMenu1
-  OnDestroy = FormDestroy
+  KeyPreview = True
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnKeyDown = FormKeyDown
   LCLVersion = '2.0.6.0'
   object Image1: TImage
     Left = 5
@@ -105,6 +107,54 @@ object Form1: TForm1
       ParentShowHint = False
       ShowHint = True
       TabOrder = 3
+    end
+  end
+  object PanelNav: TPanel
+    Left = 5
+    Height = 30
+    Top = 622
+    Width = 767
+    Align = alBottom
+    BevelOuter = bvNone
+    ClientHeight = 30
+    ClientWidth = 767
+    TabOrder = 2
+    Visible = False
+    object BLabelPrev: TButton
+      Left = 4
+      Height = 25
+      Hint = 'Vorheriges Etikett (Pfeil links)'
+      Top = 3
+      Width = 40
+      Caption = '<'
+      OnClick = BLabelPrevClick
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 0
+      TabStop = False
+    end
+    object LLabelPos: TLabel
+      Left = 48
+      Height = 15
+      Top = 8
+      Width = 90
+      Alignment = taCenter
+      AutoSize = False
+      Caption = 'Etikett 1/1'
+      ParentColor = False
+    end
+    object BLabelNext: TButton
+      Left = 142
+      Height = 25
+      Hint = 'Nächstes Etikett (Pfeil rechts)'
+      Top = 3
+      Width = 40
+      Caption = '>'
+      OnClick = BLabelNextClick
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 1
+      TabStop = False
     end
   end
   object MainMenu1: TMainMenu
