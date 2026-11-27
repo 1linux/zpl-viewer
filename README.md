@@ -1,12 +1,59 @@
 # zpl-viewer
-A Desktop ZPL Zebra Programming Language Viewer / Printer Emulator
+A desktop ZPL (Zebra Programming Language) viewer and printer emulator for Windows.
 
-ZPL-Viewer emulates a Jet-Direct port on your desktop, and renders incoming printer data directly on the screen.
-As backend, it uses labelary.com´s online REST-Api, which is currently free (fair use).
+ZPL-Viewer emulates a JetDirect printer port (raw TCP, port 9100) on your desktop and renders incoming print jobs directly on screen. Point any Zebra printer driver or label software at it and see the label instead of printing it.
 
-When installing a Zebra printer on your local Windows desktop pc, use "127.0.0.1" as host, and TCP-port 9100. Of course also works with "Zebra-Designer".
-Dont forget to open your desktop firewall (TCP port 9100).
+Rendering is done by the [labelary.com](https://labelary.com) REST API, which is currently free for fair use.
 
-![alt text](zpl_viewer.png)
+![ZPL-Viewer screenshot](zpl_viewer.png)
 
-For your convenience, please find pre-compiled binaries for Windows in each of the releases. Thanks to the Lazarus compiler environment, you do not need any runtime whatsoever - just run the exe-file.
+> **Privacy note:** every label you view is sent to `api.labelary.com` over HTTPS for rendering. Don't use ZPL-Viewer for labels whose content must not leave your network.
+
+## Features
+- Receives raw print jobs on a configurable TCP port and bind address (default `0.0.0.0:9100`)
+- Renders labels at 152, 203, 300 or 600 dpi, any label size up to 15 × 15 inch, rotated in 90° steps
+- Code panel: view the received ZPL, edit it and re-render it. A lock button keeps your edits from being overwritten by the next incoming job.
+- Rulers to check positions on the label (shown in printer dots)
+- Optionally saves every label as PNG and/or the raw job data to a folder
+- Optionally forwards every job to a real printer, either as a 1:1 scaled image or as raw ZPL
+- Clear error messages for network problems and Labelary errors
+- User interface in German, English and French
+
+## Installation
+Download `ZPLViewerInstaller.exe` from the [latest release](https://github.com/1linux/zpl-viewer/releases) and run it. The installer
+- installs the program together with the required OpenSSL libraries,
+- adds a Windows Firewall rule for ZPL-Viewer, so other computers can print to it.
+
+If you prefer the plain `zplview.exe` without installer, put `libssl-1_1.dll` and `libcrypto-1_1.dll` (32-bit, from the [`ssl`](ssl) folder) next to it. ZPL-Viewer needs them for the HTTPS connection to Labelary.
+
+## Setup
+1. Start ZPL-Viewer. The status bar shows the address it listens on, e.g. `192.168.1.10:9100`.
+2. Install a Zebra printer driver (e.g. ZDesigner) in Windows and give it a *Standard TCP/IP port*:
+   - on the same PC: host `127.0.0.1`, port `9100`
+   - from another PC: the address shown in the status bar
+3. Print from any application, Zebra Designer or the driver's test page. The label appears in ZPL-Viewer.
+
+Use `127.0.0.1` rather than `localhost`: on systems with Docker or WSL, `localhost` may resolve to an IPv6 address that another program is listening on.
+
+## Usage
+| Action | How |
+|---|---|
+| Settings (resolution, label size, port, saving, forwarding) | menu *Datei → Einstellungen* (*Settings* in the English UI) |
+| Rotate the label by 90° | click the status bar |
+| Show the code panel | click the narrow strip at the right window edge |
+| Re-render edited ZPL | *Render* button in the code panel |
+| Add a vertical / horizontal ruler | drag from the green square in the top-left corner to the right / downwards |
+| Hide or show rulers | click the green square |
+| Remove all rulers | right-click the green square |
+
+Settings are stored in `%APPDATA%\zplview.ini`.
+
+Limitations: if a job contains several labels, only the first one is shown; the status bar then shows e.g. `[1/3]`. Jobs larger than 4 MB are rejected.
+
+## Building from source
+- [Lazarus](https://www.lazarus-ide.org) 2.2 with Free Pascal 3.2, target Win32 (i386)
+- Open `zplview.lpi` in Lazarus and build, or run `lazbuild zplview.lpi`
+- Installer: [NSIS](https://nsis.sourceforge.io) 3 with the SimpleFC plugin, then `makensis setup.nsi`
+
+## License
+GNU General Public License v2, see [LICENSE](LICENSE).
