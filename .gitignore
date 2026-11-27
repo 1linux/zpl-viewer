@@ -13,3 +13,6 @@ backup/
 
 # Von Lazarus generierte Vorlage (wird beim Kompilieren neu erzeugt)
 po/*.pot
+
+# Lokale Notizen (GitLab/GitHub-Ablauf), nicht einchecken
+README.github
