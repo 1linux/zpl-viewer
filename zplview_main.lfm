@@ -7,11 +7,14 @@ object Form1: TForm1
   Caption = 'ZPL-View'
   ClientHeight = 680
   ClientWidth = 777
+  Constraints.MinHeight = 300
+  Constraints.MinWidth = 420
   Menu = MainMenu1
   KeyPreview = True
   OnCreate = FormCreate
   OnDestroy = FormDestroy
   OnKeyDown = FormKeyDown
+  OnResize = FormResize
   LCLVersion = '2.0.6.0'
   object Image1: TImage
     Left = 5
@@ -93,6 +96,10 @@ object Form1: TForm1
       Top = 1
       Width = 15
       Align = alLeft
+      Cursor = crHandPoint
+      Hint = 'ZPL-Code ein-/ausblenden'
+      ParentShowHint = False
+      ShowHint = True
       TabOrder = 0
       OnClick = Panel2Click
     end

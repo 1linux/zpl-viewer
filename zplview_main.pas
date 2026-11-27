@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
   StdCtrls, ComCtrls, Sockets, ssockets, fphttpclient, openssl, opensslsockets,
   zplview_settings, dateutils,
-  INIFiles, Printers, lazlogger, DefaultTranslator, LCLType;
+  INIFiles, Printers, lazlogger, DefaultTranslator, LCLType, LCLIntf, Math;
 
 const
   MAX_ZPL_SIZE         = 4*1024*1024; // Obergrenze fuer einen ZPL-Job (Bytes)
@@ -20,6 +20,10 @@ const
   RAW_FILENAME         = 'rawdata.txt';
   RATE_LIMIT_RETRIES   = 3;           // Wiederholungen bei HTTP 429 (Labelary-Ratenlimit)
   RATE_LIMIT_MAX_WAIT  = 5;           // s, laengste Wartezeit pro Wiederholung
+  CODE_PANEL_COLLAPSED = 15;          // Breite des eingeklappten Code-Panels (nur Streifen)
+  CODE_PANEL_MIN_OPEN  = 50;          // ab dieser Breite gilt das Panel als offen
+  CODE_PANEL_WIDTH     = 450;         // Breite des aufgeklappten Code-Panels
+  IMAGE_MIN_WIDTH      = 200;         // Mindestbreite fuer das Etikettenbild
 
 resourcestring
   rsSslMissing        = 'OpenSSL konnte nicht geladen werden.'+LineEnding+
@@ -85,6 +89,7 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FormResize(Sender: TObject);
     procedure Image1DragDrop(Sender, Source: TObject; X, Y: Integer);
     procedure Image1DragOver(Sender, Source: TObject; X, Y: Integer;
       State: TDragState; var Accept: Boolean);
@@ -113,6 +118,9 @@ type
     FBusy : Boolean;           // verhindert verschachteltes Rendern
     FLabels: array of TMemoryStream; // PNG je Etikett des Jobs, nil = noch nicht geladen
     FLabelIndex: Integer;      // angezeigtes Etikett (0-basiert)
+    FCodeGrow : Integer;       // um so viel ist das Fenster beim Aufklappen gewachsen
+    FCodeShift: Integer;       // um so viel ist das Fenster dabei nach links gerueckt
+    FCodeOpen : Boolean;       // Code-Panel aufgeklappt
     function  StartServer(const ABindAdr: string; APort: Integer): Boolean;
     procedure StopServer;
     procedure ReadJetData(Sender: TObject; DataStream: TSocketStream);
@@ -124,6 +132,7 @@ type
     procedure GotoLabel(Index: Integer);
     procedure ClearLabels;
     procedure UpdateLabelNav;
+    procedure AdjustCodePanel;
     function  NeedsAllLabels: Boolean;
     procedure NothingHappened(Sender: TObject);
     procedure LoadSettings;
@@ -250,7 +259,10 @@ begin
   SetLength(rulers,0);
   rulerDragKind:=rkNone;
   RulersVisible:= True;
-  Panel1.Width:=15;
+  Panel1.Width:=CODE_PANEL_COLLAPSED;
+  FCodeGrow:=0;
+  FCodeShift:=0;
+  FCodeOpen:=False;
   SetLength(FLabels,0);
   FLabelIndex:=0;
   UpdateLabelNav;
@@ -275,7 +287,7 @@ end;
 procedure TForm1.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   if (Shift<>[]) or (Length(FLabels)<2) then exit;
-  if (ActiveControl is TCustomEdit) and (Panel1.Width>=50) then exit;
+  if (ActiveControl is TCustomEdit) and FCodeOpen then exit;
   case Key of
     VK_LEFT, VK_PRIOR: GotoLabel(FLabelIndex-1);
     VK_RIGHT, VK_NEXT: GotoLabel(FLabelIndex+1);
@@ -497,16 +509,64 @@ begin
   TBLock.Checked:=(MSourceCode.Lines.Count > 3);
 end;
 
+// Code-Panel ein-/ausklappen. Das Fenster waechst dabei nur so weit, wie
+// der Bildschirm Platz hat (notfalls rueckt es nach links); den Rest nimmt
+// sich das Panel vom Bildbereich. Beim Zuklappen wird die vorherige
+// Fenstergeometrie exakt wiederhergestellt.
 procedure TForm1.Panel2Click(Sender: TObject);
+var
+  wa, wr: TRect;
+  want, grow, shift: Integer;
 begin
-  if Panel1.Width<50 then begin
-    Form1.Width:=Form1.Width + Form1.Width;
-    Panel1.Width:=Panel1.Width + (Form1.Width div 2);
+  if not FCodeOpen then
+  begin
+    FCodeOpen:=True;
+    want:=CODE_PANEL_WIDTH-Panel1.Width;
+    FCodeGrow:=0;
+    FCodeShift:=0;
+    if WindowState=wsNormal then
+    begin
+      wa:=Monitor.WorkareaRect;
+      // Echtes Fensterrechteck inkl. Rahmen - BoundsRect zaehlt die
+      // Windows-10-Rahmen nicht mit, das Fenster ragte sonst ueber den Rand.
+      if LCLIntf.GetWindowRect(Handle, wr)=0 then wr:=BoundsRect;
+      grow:=Min(want, Max(0, wa.Right-wr.Right));
+      shift:=Min(want-grow, Max(0, wr.Left-wa.Left));
+      FCodeShift:=shift;
+      FCodeGrow:=grow+shift;
+      SetBounds(Left-shift, Top, Width+FCodeGrow, Height);
+    end;
+    AdjustCodePanel;
+    MSourceCode.SetFocus;
   end
   else begin
-    Form1.Width:=Form1.Width div 2;
-    Panel1.Width:=15;
-  end
+    FCodeOpen:=False;
+    Panel1.Width:=CODE_PANEL_COLLAPSED;
+    if (WindowState=wsNormal) and (FCodeGrow>0) then
+      SetBounds(Left+FCodeShift, Top, Max(Constraints.MinWidth, Width-FCodeGrow), Height);
+    FCodeGrow:=0;
+    FCodeShift:=0;
+    // Fokus aus dem versteckten Editor nehmen, sonst landen Tasten darin
+    ActiveControl:=nil;
+  end;
+end;
+
+// Breite des offenen Code-Panels an die Fenstergroesse anpassen: nie mehr
+// als CODE_PANEL_WIDTH und immer so, dass dem Bild IMAGE_MIN_WIDTH bleiben.
+// Sonst kann das Panel (z. B. nach Maximieren/Wiederherstellen oder starkem
+// Verkleinern) breiter als das Fenster werden; der Streifen zum Zuklappen
+// liegt dann ausserhalb des sichtbaren Bereichs.
+procedure TForm1.AdjustCodePanel;
+begin
+  if FCodeOpen then
+    Panel1.Width:=Max(CODE_PANEL_MIN_OPEN, Min(CODE_PANEL_WIDTH, ClientWidth-IMAGE_MIN_WIDTH))
+  else
+    Panel1.Width:=CODE_PANEL_COLLAPSED;
+end;
+
+procedure TForm1.FormResize(Sender: TObject);
+begin
+  AdjustCodePanel;
 end;
 
 procedure TForm1.StatusBar1Click(Sender: TObject);
