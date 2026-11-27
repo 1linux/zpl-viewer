@@ -24,7 +24,7 @@ Download `ZPLViewerInstaller.exe` from the [latest release](https://github.com/1
 - installs the program together with the required OpenSSL libraries,
 - adds a Windows Firewall rule for ZPL-Viewer, so other computers can print to it.
 
-If you prefer the plain `zplview.exe` without installer, put `libssl-1_1.dll` and `libcrypto-1_1.dll` (32-bit, from the [`ssl`](ssl) folder) next to it. ZPL-Viewer needs them for the HTTPS connection to Labelary.
+If you build `zplview.exe` yourself, put `libssl-1_1.dll` and `libcrypto-1_1.dll` (32-bit, from the [`ssl`](ssl) folder) next to it. ZPL-Viewer needs them for the HTTPS connection to Labelary.
 
 ## Setup
 1. Start ZPL-Viewer. The status bar shows the address it listens on, e.g. `192.168.1.10:9100`.
