@@ -18,7 +18,7 @@ Rendering is done by the [labelary.com](https://labelary.com) REST API, which is
 - Optionally saves every label of a job as PNG and/or the raw job data to a folder
 - Optionally forwards every job to a real printer, either as raw ZPL or as 1:1 scaled images (one page per label)
 - Clear error messages for network problems and Labelary errors
-- User interface in German and Simplified Chinese (chosen automatically from the Windows language, or with `--lang zh_CN`). English and French translations are still incomplete, contributions to `po/*.po` are welcome.
+- User interface in German, English and Simplified Chinese (chosen automatically from the Windows language, or with e.g. `--lang en`). The French translation is still incomplete, contributions to `po/*.po` are welcome.
 - Portable mode for USB sticks or network drives
 
 ## Installation

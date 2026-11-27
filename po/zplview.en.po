@@ -23,23 +23,23 @@ msgstr ""
 
 #: tform1.brendermanual.caption
 msgid "Render"
-msgstr ""
+msgstr "Render"
 
 #: tform1.panel2.hint
 msgid "ZPL-Code ein-/ausblenden"
-msgstr ""
+msgstr "Show/hide ZPL code"
 
 #: tform1.tblock.hint
 msgid "Prevent your ZPL code from being overwritten"
-msgstr ""
+msgstr "Prevent your ZPL code from being overwritten"
 
 #: tform1.tblock.caption
 msgid "Locked"
-msgstr ""
+msgstr "Locked"
 
 #: tform1.blabelprev.hint
 msgid "Vorheriges Etikett (Pfeil links)"
-msgstr ""
+msgstr "Previous label (left arrow)"
 
 #: tform1.blabelprev.caption
 msgid "<"
@@ -47,11 +47,11 @@ msgstr ""
 
 #: tform1.llabelpos.caption
 msgid "Etikett 1/1"
-msgstr ""
+msgstr "Label 1/1"
 
 #: tform1.blabelnext.hint
 msgid "Nächstes Etikett (Pfeil rechts)"
-msgstr ""
+msgstr "Next label (right arrow)"
 
 #: tform1.blabelnext.caption
 msgid ">"
@@ -59,7 +59,7 @@ msgstr ""
 
 #: tform1.menuitem1.caption
 msgid "Datei"
-msgstr ""
+msgstr "File"
 
 #: tform1.menuitem2.caption
 msgctxt "tform1.menuitem2.caption"
@@ -68,10 +68,9 @@ msgstr "Settings"
 
 #: tform1.menuitem3.caption
 msgid "Ende"
-msgstr "End"
+msgstr "Exit"
 
 #: tformsettings.caption
-#, fuzzy
 msgctxt "tformsettings.caption"
 msgid "Einstellungen"
 msgstr "Settings"
@@ -86,23 +85,23 @@ msgstr ""
 
 #: tformsettings.label1.caption
 msgid "Auflösung DPI"
-msgstr ""
+msgstr "Resolution DPI"
 
 #: tformsettings.label2.caption
 msgid "Rotation"
-msgstr ""
+msgstr "Rotation"
 
 #: tformsettings.label3.caption
 msgid "Breite Inch"
-msgstr ""
+msgstr "Width (inch)"
 
 #: tformsettings.label4.caption
 msgid "Höhe Inch"
-msgstr ""
+msgstr "Height (inch)"
 
 #: tformsettings.chbsave.caption
 msgid "PNG speichern"
-msgstr ""
+msgstr "Save PNG"
 
 #: tformsettings.edtpath.text
 msgid "EdtPath"
@@ -110,15 +109,15 @@ msgstr ""
 
 #: tformsettings.chbprint.caption
 msgid "Drucken"
-msgstr ""
+msgstr "Print"
 
 #: tformsettings.chbraw.caption
 msgid "Raw Printer"
-msgstr ""
+msgstr "Raw printer"
 
 #: tformsettings.chbscript.caption
 msgid "Skript ausführen"
-msgstr ""
+msgstr "Run script"
 
 #: tformsettings.edtscript.text
 msgid "EdtScript"
@@ -134,7 +133,7 @@ msgstr ""
 
 #: tformsettings.label5.caption
 msgid "TCP Port"
-msgstr ""
+msgstr "TCP port"
 
 #: tformsettings.edtbind.text
 msgid "0.0.0.0"
@@ -142,23 +141,23 @@ msgstr ""
 
 #: tformsettings.label6.caption
 msgid "Bind Adresse"
-msgstr ""
+msgstr "Bind address"
 
 #: tformsettings.chbsaveraw.hint
 msgid "Save raw ZPL to current dir"
-msgstr ""
+msgstr "Save the received raw data as rawdata.txt in the PNG folder"
 
 #: tformsettings.chbsaveraw.caption
 msgid "Rohdaten speichern"
-msgstr ""
+msgstr "Save raw data"
 
 #: tformsettings.rgengine.caption
 msgid "Render Engine"
-msgstr ""
+msgstr "Render engine"
 
 #: tformsettings.edit1.hint
 msgid "Rendering engine service URL or local printer's address"
-msgstr ""
+msgstr "Rendering engine service URL or local printer's address"
 
 #: tformsettings.label7.caption
 msgid "ZPL Viewer 0.9"
@@ -166,108 +165,108 @@ msgstr ""
 
 #: zplview_main.rssslmissing
 msgid "OpenSSL konnte nicht geladen werden.\nlibssl-1_1.dll und libcrypto-1_1.dll müssen im Programmverzeichnis liegen."
-msgstr ""
+msgstr "OpenSSL could not be loaded.\nlibssl-1_1.dll and libcrypto-1_1.dll must be in the program folder."
 
 #: zplview_main.rslabelaryhttperror
 msgid "Labelary Error (HTTP %d):\n%s"
-msgstr ""
+msgstr "Labelary error (HTTP %d):\n%s"
 
 #: zplview_main.rsnomessage
 msgid "(keine Meldung) %s"
-msgstr ""
+msgstr "(no message) %s"
 
 #: zplview_main.rsretryafter
 msgid "Wiederholung frühestens in %s Sekunden möglich."
-msgstr ""
+msgstr "Please wait at least %s seconds before retrying."
 
 #: zplview_main.rsincompletepng
 msgid "Labelary meldet HTTP 200, lieferte aber kein vollständiges PNG.\nEmpfangen: %d Bytes."
-msgstr ""
+msgstr "Labelary returned HTTP 200 but no complete PNG.\nReceived: %d bytes."
 
 #: zplview_main.rsresponsestart
 msgid "Anfang der Antwort:"
-msgstr ""
+msgstr "Start of the response:"
 
 #: zplview_main.rsrawdatafile
 msgid "Rohdaten: %s"
-msgstr ""
+msgstr "Raw data: %s"
 
 #: zplview_main.rspngdecodefailed
 msgid "PNG konnte nicht dekodiert werden (%s: %s).\nEmpfangen: %d Bytes."
-msgstr ""
+msgstr "PNG could not be decoded (%s: %s).\nReceived: %d bytes."
 
 #: zplview_main.rsconnectfailed
 msgid "Verbindung zu Labelary fehlgeschlagen:\n%s: %s\n\nURL: %s"
-msgstr ""
+msgstr "Connection to Labelary failed:\n%s: %s\n\nURL: %s"
 
 #: zplview_main.rsprinterinvalid
 msgid "Eingestellter Drucker ungültig"
-msgstr ""
+msgstr "The configured printer is invalid."
 
 #: zplview_main.rsnothingtoprint
 msgid "Es gibt nichts zu drucken!"
-msgstr ""
+msgstr "There is nothing to print!"
 
 #: zplview_main.rsprintfailed
 msgid "Drucken fehlgeschlagen:\n%s"
-msgstr ""
+msgstr "Printing failed:\n%s"
 
 #: zplview_main.rssavepngfailed
 msgid "PNG konnte nicht gespeichert werden:\n%s\n%s"
-msgstr ""
+msgstr "PNG could not be saved:\n%s\n%s"
 
 #: zplview_main.rssaverawfailed
 msgid "Rohdaten konnten nicht gespeichert werden:\n%s\n%s"
-msgstr ""
+msgstr "Raw data could not be saved:\n%s\n%s"
 
 #: zplview_main.rsserverstartfailed
 msgid "Der Empfang auf %s:%d konnte nicht gestartet werden:\n%s\n\nIst der Port bereits belegt (z. B. durch eine zweite Instanz)?"
-msgstr ""
+msgstr "Could not start receiving on %s:%d:\n%s\n\nIs the port already in use (e.g. by a second instance)?"
 
 #: zplview_main.rsserveroff
 msgid "Port %d: aus"
-msgstr ""
+msgstr "Port %d: off"
 
 #: zplview_main.rsjobtoolarge
 msgid "Empfangener Job ist größer als %d MB und wurde verworfen."
-msgstr ""
+msgstr "The received job is larger than %d MB and was discarded."
 
 #: zplview_main.rstexttoolarge
 msgid "Der ZPL-Code ist größer als %d MB."
-msgstr ""
+msgstr "The ZPL code is larger than %d MB."
 
 #: zplview_main.rslabelpos
 msgid "Etikett %d/%d"
-msgstr ""
+msgstr "Label %d/%d"
 
 #: zplview_main.rslabelloading
 msgid "Lade Etikett %d/%d ..."
-msgstr ""
+msgstr "Loading label %d/%d ..."
 
 #: zplview_main.rslabelfailed
 msgid "Etikett %d/%d konnte nicht geladen werden.\n\n%s"
-msgstr ""
+msgstr "Label %d/%d could not be loaded.\n\n%s"
 
 #: zplview_main.rsoutputaborted
 msgid "Speichern/Drucken wurde abgebrochen."
-msgstr ""
+msgstr "Saving/printing was cancelled."
 
 #: zplview_main.rssavesettingsfailed
 msgid "Einstellungen konnten nicht gespeichert werden:\n%s\n%s"
-msgstr ""
+msgstr "Settings could not be saved:\n%s\n%s"
 
 #: zplview_settings.rsinvalidsize
 msgid "Breite und Höhe müssen Zahlen größer 0 und höchstens %s Zoll sein."
-msgstr ""
+msgstr "Width and height must be numbers greater than 0 and at most %s inches."
 
 #: zplview_settings.rsinvalidport
 msgid "Der TCP-Port muss eine Zahl zwischen 1 und 65535 sein."
-msgstr ""
+msgstr "The TCP port must be a number between 1 and 65535."
 
 #: zplview_settings.rsinvalidbindadr
 msgid "Die Bind-Adresse muss eine IPv4-Adresse sein (z. B. 0.0.0.0 für alle Netzwerkkarten)."
-msgstr ""
+msgstr "The bind address must be an IPv4 address (e.g. 0.0.0.0 for all network adapters)."
 
 #: zplview_settings.rsinvalidchoice
 msgid "Bitte Auflösung und Rotation auswählen."
-msgstr ""
+msgstr "Please select resolution and rotation."
