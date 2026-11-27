@@ -133,7 +133,7 @@ msgid "Bind Adresse"
 msgstr ""
 
 #: tformsettings.label7.caption
-msgid "ZPL Viewer 0.5"
+msgid "ZPL Viewer 0.7"
 msgstr ""
 
 #: tformsettings.rgengine.caption

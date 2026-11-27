@@ -25,7 +25,7 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <AutoIncrementBuild Value="True"/>
-      <MinorVersionNr Value="5"/>
+      <MinorVersionNr Value="7"/>
       <BuildNr Value="118"/>
       <Language Value="0407"/>
       <Attributes pvaPreRelease="True"/>

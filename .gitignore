@@ -1,0 +1,15 @@
+# Lazarus/FPC Build-Ausgaben
+lib/
+backup/
+*.exe
+*.dbg
+*.o
+*.ppu
+*.compiled
+
+# Lokale IDE-Zustaende
+*.lps
+*.lrj
+
+# Von Lazarus generierte Vorlage (wird beim Kompilieren neu erzeugt)
+po/*.pot

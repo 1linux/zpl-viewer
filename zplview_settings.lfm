@@ -6,7 +6,7 @@ object FormSettings: TFormSettings
   Caption = 'Einstellungen'
   ClientHeight = 376
   ClientWidth = 685
-  OnShow = FormShow
+  OnCloseQuery = FormCloseQuery
   Position = poMainFormCenter
   LCLVersion = '2.0.6.0'
   object BitBtn1: TBitBtn
@@ -265,7 +265,7 @@ object FormSettings: TFormSettings
     Height = 15
     Top = 352
     Width = 76
-    Caption = 'ZPL Viewer 0.5'
+    Caption = 'ZPL Viewer 0.7'
     ParentColor = False
   end
 end
