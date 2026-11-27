@@ -53,14 +53,69 @@ msgstr "下一个标签（右方向键）"
 msgid ">"
 msgstr ""
 
+#: tform1.bjobprev.hint
+msgid "Älterer Job (Pfeil hoch)"
+msgstr "上一个任务（上方向键）"
+
+#: tform1.bjobprev.caption
+msgid "↑"
+msgstr ""
+
+#: tform1.ljobpos.caption
+msgctxt "tform1.ljobpos.caption"
+msgid "Verlauf"
+msgstr "历史记录"
+
+#: tform1.ljobpos.hint
+msgid "Verlauf durchsuchen (Strg+F)"
+msgstr "搜索历史记录 (Ctrl+F)"
+
+#: tform1.bjobnext.hint
+msgid "Neuerer Job (Pfeil runter)"
+msgstr "下一个任务（下方向键）"
+
+#: tform1.bjobnext.caption
+msgid "↓"
+msgstr ""
+
 #: tform1.menuitem1.caption
 msgid "Datei"
 msgstr "文件"
+
+#: tform1.miopen.caption
+msgid "Öffnen ..."
+msgstr "打开 ..."
+
+#: tform1.misaveas.caption
+msgid "Speichern unter ..."
+msgstr "另存为 ..."
+
+#: tform1.micopyimage.caption
+msgid "Bild kopieren (Strg+C)"
+msgstr "复制图像 (Ctrl+C)"
+
+#: tform1.misep1.caption
+msgctxt "tform1.misep1.caption"
+msgid "-"
+msgstr ""
 
 #: tform1.menuitem2.caption
 msgctxt "tform1.menuitem2.caption"
 msgid "Einstellungen"
 msgstr "设置"
+
+#: tform1.mihistory.caption
+msgid "Verlauf durchsuchen ..."
+msgstr "搜索历史记录 ..."
+
+#: tform1.miclearhistory.caption
+msgid "Verlauf löschen"
+msgstr "清除历史记录"
+
+#: tform1.misep2.caption
+msgctxt "tform1.misep2.caption"
+msgid "-"
+msgstr ""
 
 #: tform1.menuitem3.caption
 msgid "Ende"
@@ -147,16 +202,36 @@ msgstr "保存原始 ZPL 数据"
 msgid "Rohdaten speichern"
 msgstr "保存原始数据"
 
+#: tformsettings.chbhistory.hint
+msgid "Empfangene Jobs speichern, um sie später mit Pfeil hoch/runter erneut anzusehen"
+msgstr "保存接收到的任务，以便稍后用上/下方向键再次查看"
+
+#: tformsettings.chbhistory.caption
+msgid "Verlauf speichern"
+msgstr "保存历史记录"
+
+#: tformsettings.label8.caption
+msgid "Aufbewahren (Tage)"
+msgstr "保留天数"
+
+#: tformsettings.chbautosize.hint
+msgid "Breite (^PW) und Länge (^LL) aus dem ZPL-Code übernehmen, falls vorhanden; sonst gelten Breite/Höhe von oben"
+msgstr "如果 ZPL 代码中包含宽度 (^PW) 和长度 (^LL)，则使用它们；否则使用上面的宽度/高度"
+
+#: tformsettings.chbautosize.caption
+msgid "Größe aus ZPL übernehmen"
+msgstr "从 ZPL 获取尺寸"
+
 #: tformsettings.rgengine.caption
 msgid "Render Engine"
 msgstr "渲染引擎"
 
 #: tformsettings.edit1.hint
-msgid "Rendering engine service URL or local printer's address"
-msgstr "渲染服务的 URL 或本地打印机地址"
+msgid "URL des eigenen Labelary-Servers, z. B. http://server:8080/v1/"
+msgstr "自有 Labelary 服务器的 URL，例如 http://server:8080/v1/"
 
 #: tformsettings.label7.caption
-msgid "ZPL Viewer 0.9"
+msgid "ZPL Viewer 0.9.1"
 msgstr ""
 
 #: zplview_main.rssslmissing
@@ -251,6 +326,59 @@ msgstr "已取消保存/打印。"
 msgid "Einstellungen konnten nicht gespeichert werden:\n%s\n%s"
 msgstr "无法保存设置：\n%s\n%s"
 
+#: zplview_main.rsjobpos
+msgid "%s  (%d/%d)"
+msgstr "%s  (%d/%d)"
+
+#: zplview_main.rshistorycount
+msgid "Verlauf: %d Jobs"
+msgstr "历史记录：%d 个任务"
+
+#: zplview_main.rshistoryclearconfirm
+msgid "Den gesamten Verlauf (%d Jobs) löschen?"
+msgstr "删除全部历史记录（%d 个任务）？"
+
+#: zplview_main.rshistoryloadfailed
+msgid "Job aus dem Verlauf konnte nicht gelesen werden:\n%s\n%s"
+msgstr "无法读取历史记录中的任务：\n%s\n%s"
+
+#: zplview_main.rsnotzpl
+msgid "\"%s\" enthält keinen erkennbaren ZPL-Code (^XA ... ^XZ)."
+msgstr "“%s” 不包含可识别的 ZPL 代码 (^XA ... ^XZ)。"
+
+#: zplview_main.rsfiletoolarge
+msgid "\"%s\" ist größer als %d MB."
+msgstr "“%s” 大于 %d MB。"
+
+#: zplview_main.rsopenfailed
+msgid "Datei konnte nicht gelesen werden:\n%s\n%s"
+msgstr "无法读取文件：\n%s\n%s"
+
+#: zplview_main.rssavezplfailed
+msgid "ZPL-Code konnte nicht gespeichert werden:\n%s\n%s"
+msgstr "无法保存 ZPL 代码：\n%s\n%s"
+
+#: zplview_main.rsfilteropen
+msgid "Alle Dateien (*.*)|*.*|ZPL-Dateien (*.zpl;*.prn;*.txt)|*.zpl;*.prn;*.txt"
+msgstr "所有文件 (*.*)|*.*|ZPL 文件 (*.zpl;*.prn;*.txt)|*.zpl;*.prn;*.txt"
+
+#: zplview_main.rsfiltersave
+msgid "ZPL-Dateien (*.zpl)|*.zpl|Alle Dateien (*.*)|*.*"
+msgstr "ZPL 文件 (*.zpl)|*.zpl|所有文件 (*.*)|*.*"
+
+#: zplview_main.rsmousepos
+msgid "X %d  Y %d"
+msgstr ""
+
+#: zplview_main.rshistorytitle
+msgctxt "zplview_main.rshistorytitle"
+msgid "Verlauf"
+msgstr "历史记录"
+
+#: zplview_main.rshistorysearchhint
+msgid "Suchen nach Datum, Uhrzeit oder Text ..."
+msgstr "按日期、时间或文本搜索 ..."
+
 #: zplview_settings.rsinvalidsize
 msgid "Breite und Höhe müssen Zahlen größer 0 und höchstens %s Zoll sein."
 msgstr "宽度和高度必须是大于 0 且不超过 %s 英寸的数字。"
@@ -266,3 +394,11 @@ msgstr "监听地址必须是 IPv4 地址（例如 0.0.0.0 表示所有网卡）
 #: zplview_settings.rsinvalidchoice
 msgid "Bitte Auflösung und Rotation auswählen."
 msgstr "请选择分辨率和旋转角度。"
+
+#: zplview_settings.rsinvalidhistorydays
+msgid "Die Aufbewahrungsdauer muss zwischen 1 und 3650 Tagen liegen."
+msgstr "保留天数必须在 1 到 3650 之间。"
+
+#: zplview_settings.rsinvalidengineurl
+msgid "Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/)."
+msgstr "请为自有 Labelary 服务器输入以 http:// 或 https:// 开头的 URL（例如 http://server:8080/v1/）。"

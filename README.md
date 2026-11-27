@@ -7,7 +7,7 @@ Rendering is done by the [labelary.com](https://labelary.com) REST API, which is
 
 ![ZPL-Viewer screenshot](zpl_viewer.png)
 
-> **Privacy note:** every label you view is sent to `api.labelary.com` over HTTPS for rendering. Don't use ZPL-Viewer for labels whose content must not leave your network.
+> **Privacy note:** every label you view is sent to `api.labelary.com` over HTTPS for rendering (the request identifies itself as `zplViewer/<version>` with a link to this project, nothing else). Don't use the public service for labels whose content must not leave your network; ZPL-Viewer can use your own Labelary server instead (see Settings).
 
 ## Features
 - Receives raw print jobs on a configurable TCP port and bind address (default `0.0.0.0:9100`)
@@ -15,10 +15,16 @@ Rendering is done by the [labelary.com](https://labelary.com) REST API, which is
 - Code panel: view the received ZPL, edit it and re-render it. A lock button keeps your edits from being overwritten by the next incoming job.
 - Rulers to check positions on the label (shown in printer dots)
 - Jobs with several labels: browse through them with the arrow buttons or keys
+- History ("film roll"): received jobs are kept for 7 days (configurable) and can be viewed again with the up/down arrow keys, also after a restart
 - Optionally saves every label of a job as PNG and/or the raw job data to a folder
 - Optionally forwards every job to a real printer, either as raw ZPL or as 1:1 scaled images (one page per label)
+- Open ZPL files from disk or by drag & drop (any file extension, the content must be ZPL), save the current ZPL code
+- Label size taken from the ZPL code (`^PW` / `^LL`) if present
+- Copy the label image to the clipboard, mouse position shown in printer dots
+- Taskbar button flashes when a job arrives while the window is in the background
+- Optional: your own Labelary server instead of the public service
 - Clear error messages for network problems and Labelary errors
-- User interface in German, English and Simplified Chinese (chosen automatically from the Windows language, or with e.g. `--lang en`). The French translation is still incomplete, contributions to `po/*.po` are welcome.
+- User interface in German, English, French and Simplified Chinese (chosen automatically from the Windows language, or with e.g. `--lang fr`). Corrections to the translations in `po/*.po` are welcome.
 - Portable mode for USB sticks or network drives
 
 ## Installation
@@ -42,14 +48,20 @@ Use `127.0.0.1` rather than `localhost`: on systems with Docker or WSL, `localho
 |---|---|
 | Settings (resolution, label size, port, saving, forwarding) | menu *Datei → Einstellungen* (*Settings* in the English UI) |
 | Rotate the label by 90° | click the status bar |
-| Browse a job with several labels | `<` / `>` buttons above the status bar, or the arrow keys (Home / End for first / last) |
+| Browse a job with several labels | `<` / `>` buttons above the status bar, or the left / right arrow keys (Home / End for first / last) |
+| View earlier jobs (history) | `↑` / `↓` buttons at the right above the status bar, or the up / down arrow keys |
+| Delete the history | menu *Datei → Verlauf löschen* (*File → Clear history*) |
+| Open a ZPL file | *Datei → Öffnen* (Ctrl+O) or drag the file onto the window |
+| Save the current ZPL code | *Datei → Speichern unter* (Ctrl+S) |
+| Copy the label image | Ctrl+C (when the code editor is not active) |
+| Use your own Labelary server | Settings → Render engine → *Labelary onPremise*, enter its URL, e.g. `http://server:8080/v1/` |
 | Show the code panel | click the narrow strip at the right window edge |
 | Re-render edited ZPL | *Render* button in the code panel |
 | Add a vertical / horizontal ruler | drag from the green square in the top-left corner to the right / downwards |
 | Hide or show rulers | click the green square |
 | Remove all rulers | right-click the green square |
 
-Settings are stored in `%APPDATA%\zplview.ini`. **Portable mode:** if a file `zplview.ini` exists next to `zplview.exe`, that file is used instead. To start, simply create an empty `zplview.ini` in the program folder (the folder must be writable).
+Settings are stored in `%APPDATA%\zplview.ini`, the history (the ZPL code of each received job) in `%APPDATA%\zplview_history\`. Note that the history may contain personal data printed on the labels; it can be switched off in the settings. **Portable mode:** if a file `zplview.ini` exists next to `zplview.exe`, that file is used instead. To start, simply create an empty `zplview.ini` in the program folder (the folder must be writable).
 
 Saved PNGs are named after the time of the job (`<unix time>.png`, or `<unix time>_1.png`, `_2.png`, ... for several labels).
 

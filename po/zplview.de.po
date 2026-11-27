@@ -1,0 +1,404 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de\n"
+
+#: tform1.caption
+msgid "ZPL-View"
+msgstr ""
+
+#: tform1.statusbar1.panels[1].text
+msgid "0"
+msgstr ""
+
+#: tform1.brendermanual.caption
+msgid "Render"
+msgstr ""
+
+#: tform1.panel2.hint
+msgid "ZPL-Code ein-/ausblenden"
+msgstr ""
+
+#: tform1.tblock.hint
+msgid "Prevent your ZPL code from being overwritten"
+msgstr ""
+
+#: tform1.tblock.caption
+msgid "Locked"
+msgstr ""
+
+#: tform1.blabelprev.hint
+msgid "Vorheriges Etikett (Pfeil links)"
+msgstr ""
+
+#: tform1.blabelprev.caption
+msgid "<"
+msgstr ""
+
+#: tform1.llabelpos.caption
+msgid "Etikett 1/1"
+msgstr ""
+
+#: tform1.blabelnext.hint
+msgid "Nächstes Etikett (Pfeil rechts)"
+msgstr ""
+
+#: tform1.blabelnext.caption
+msgid ">"
+msgstr ""
+
+#: tform1.bjobprev.hint
+msgid "Älterer Job (Pfeil hoch)"
+msgstr ""
+
+#: tform1.bjobprev.caption
+msgid "↑"
+msgstr ""
+
+#: tform1.ljobpos.caption
+msgctxt "tform1.ljobpos.caption"
+msgid "Verlauf"
+msgstr ""
+
+#: tform1.ljobpos.hint
+msgid "Verlauf durchsuchen (Strg+F)"
+msgstr ""
+
+#: tform1.bjobnext.hint
+msgid "Neuerer Job (Pfeil runter)"
+msgstr ""
+
+#: tform1.bjobnext.caption
+msgid "↓"
+msgstr ""
+
+#: tform1.menuitem1.caption
+msgid "Datei"
+msgstr ""
+
+#: tform1.miopen.caption
+msgid "Öffnen ..."
+msgstr ""
+
+#: tform1.misaveas.caption
+msgid "Speichern unter ..."
+msgstr ""
+
+#: tform1.micopyimage.caption
+msgid "Bild kopieren (Strg+C)"
+msgstr ""
+
+#: tform1.misep1.caption
+msgctxt "tform1.misep1.caption"
+msgid "-"
+msgstr ""
+
+#: tform1.menuitem2.caption
+msgctxt "tform1.menuitem2.caption"
+msgid "Einstellungen"
+msgstr ""
+
+#: tform1.mihistory.caption
+msgid "Verlauf durchsuchen ..."
+msgstr ""
+
+#: tform1.miclearhistory.caption
+msgid "Verlauf löschen"
+msgstr ""
+
+#: tform1.misep2.caption
+msgctxt "tform1.misep2.caption"
+msgid "-"
+msgstr ""
+
+#: tform1.menuitem3.caption
+msgid "Ende"
+msgstr ""
+
+#: tformsettings.caption
+msgctxt "tformsettings.caption"
+msgid "Einstellungen"
+msgstr ""
+
+#: tformsettings.edtwidth.text
+msgid "EdtWidth"
+msgstr ""
+
+#: tformsettings.edtheight.text
+msgid "EdtHeight"
+msgstr ""
+
+#: tformsettings.label1.caption
+msgid "Auflösung DPI"
+msgstr ""
+
+#: tformsettings.label2.caption
+msgid "Rotation"
+msgstr ""
+
+#: tformsettings.label3.caption
+msgid "Breite Inch"
+msgstr ""
+
+#: tformsettings.label4.caption
+msgid "Höhe Inch"
+msgstr ""
+
+#: tformsettings.chbsave.caption
+msgid "PNG speichern"
+msgstr ""
+
+#: tformsettings.edtpath.text
+msgid "EdtPath"
+msgstr ""
+
+#: tformsettings.chbprint.caption
+msgid "Drucken"
+msgstr ""
+
+#: tformsettings.chbraw.caption
+msgid "Raw Printer"
+msgstr ""
+
+#: tformsettings.chbscript.caption
+msgid "Skript ausführen"
+msgstr ""
+
+#: tformsettings.edtscript.text
+msgid "EdtScript"
+msgstr ""
+
+#: tformsettings.button1.caption
+msgid "..."
+msgstr ""
+
+#: tformsettings.edtport.text
+msgid "9100"
+msgstr ""
+
+#: tformsettings.label5.caption
+msgid "TCP Port"
+msgstr ""
+
+#: tformsettings.edtbind.text
+msgid "0.0.0.0"
+msgstr ""
+
+#: tformsettings.label6.caption
+msgid "Bind Adresse"
+msgstr ""
+
+#: tformsettings.chbsaveraw.hint
+msgid "Save raw ZPL to current dir"
+msgstr ""
+
+#: tformsettings.chbsaveraw.caption
+msgid "Rohdaten speichern"
+msgstr ""
+
+#: tformsettings.chbhistory.hint
+msgid "Empfangene Jobs speichern, um sie später mit Pfeil hoch/runter erneut anzusehen"
+msgstr ""
+
+#: tformsettings.chbhistory.caption
+msgid "Verlauf speichern"
+msgstr ""
+
+#: tformsettings.label8.caption
+msgid "Aufbewahren (Tage)"
+msgstr ""
+
+#: tformsettings.chbautosize.hint
+msgid "Breite (^PW) und Länge (^LL) aus dem ZPL-Code übernehmen, falls vorhanden; sonst gelten Breite/Höhe von oben"
+msgstr ""
+
+#: tformsettings.chbautosize.caption
+msgid "Größe aus ZPL übernehmen"
+msgstr ""
+
+#: tformsettings.rgengine.caption
+msgid "Render Engine"
+msgstr ""
+
+#: tformsettings.edit1.hint
+msgid "URL des eigenen Labelary-Servers, z. B. http://server:8080/v1/"
+msgstr ""
+
+#: tformsettings.label7.caption
+msgid "ZPL Viewer 0.9.1"
+msgstr ""
+
+#: zplview_main.rssslmissing
+msgid "OpenSSL konnte nicht geladen werden.\nlibssl-1_1.dll und libcrypto-1_1.dll müssen im Programmverzeichnis liegen."
+msgstr ""
+
+#: zplview_main.rslabelaryhttperror
+msgid "Labelary Error (HTTP %d):\n%s"
+msgstr ""
+
+#: zplview_main.rsnomessage
+msgid "(keine Meldung) %s"
+msgstr ""
+
+#: zplview_main.rsretryafter
+msgid "Wiederholung frühestens in %s Sekunden möglich."
+msgstr ""
+
+#: zplview_main.rsincompletepng
+msgid "Labelary meldet HTTP 200, lieferte aber kein vollständiges PNG.\nEmpfangen: %d Bytes."
+msgstr ""
+
+#: zplview_main.rsresponsestart
+msgid "Anfang der Antwort:"
+msgstr ""
+
+#: zplview_main.rsrawdatafile
+msgid "Rohdaten: %s"
+msgstr ""
+
+#: zplview_main.rspngdecodefailed
+msgid "PNG konnte nicht dekodiert werden (%s: %s).\nEmpfangen: %d Bytes."
+msgstr ""
+
+#: zplview_main.rsconnectfailed
+msgid "Verbindung zu Labelary fehlgeschlagen:\n%s: %s\n\nURL: %s"
+msgstr ""
+
+#: zplview_main.rsprinterinvalid
+msgid "Eingestellter Drucker ungültig"
+msgstr ""
+
+#: zplview_main.rsnothingtoprint
+msgid "Es gibt nichts zu drucken!"
+msgstr ""
+
+#: zplview_main.rsprintfailed
+msgid "Drucken fehlgeschlagen:\n%s"
+msgstr ""
+
+#: zplview_main.rssavepngfailed
+msgid "PNG konnte nicht gespeichert werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rssaverawfailed
+msgid "Rohdaten konnten nicht gespeichert werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rsserverstartfailed
+msgid "Der Empfang auf %s:%d konnte nicht gestartet werden:\n%s\n\nIst der Port bereits belegt (z. B. durch eine zweite Instanz)?"
+msgstr ""
+
+#: zplview_main.rsserveroff
+msgid "Port %d: aus"
+msgstr ""
+
+#: zplview_main.rsjobtoolarge
+msgid "Empfangener Job ist größer als %d MB und wurde verworfen."
+msgstr ""
+
+#: zplview_main.rstexttoolarge
+msgid "Der ZPL-Code ist größer als %d MB."
+msgstr ""
+
+#: zplview_main.rslabelpos
+msgid "Etikett %d/%d"
+msgstr ""
+
+#: zplview_main.rslabelloading
+msgid "Lade Etikett %d/%d ..."
+msgstr ""
+
+#: zplview_main.rslabelfailed
+msgid "Etikett %d/%d konnte nicht geladen werden.\n\n%s"
+msgstr ""
+
+#: zplview_main.rsoutputaborted
+msgid "Speichern/Drucken wurde abgebrochen."
+msgstr ""
+
+#: zplview_main.rssavesettingsfailed
+msgid "Einstellungen konnten nicht gespeichert werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rsjobpos
+msgid "%s  (%d/%d)"
+msgstr ""
+
+#: zplview_main.rshistorycount
+msgid "Verlauf: %d Jobs"
+msgstr ""
+
+#: zplview_main.rshistoryclearconfirm
+msgid "Den gesamten Verlauf (%d Jobs) löschen?"
+msgstr ""
+
+#: zplview_main.rshistoryloadfailed
+msgid "Job aus dem Verlauf konnte nicht gelesen werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rsnotzpl
+msgid "\"%s\" enthält keinen erkennbaren ZPL-Code (^XA ... ^XZ)."
+msgstr ""
+
+#: zplview_main.rsfiletoolarge
+msgid "\"%s\" ist größer als %d MB."
+msgstr ""
+
+#: zplview_main.rsopenfailed
+msgid "Datei konnte nicht gelesen werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rssavezplfailed
+msgid "ZPL-Code konnte nicht gespeichert werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rsfilteropen
+msgid "Alle Dateien (*.*)|*.*|ZPL-Dateien (*.zpl;*.prn;*.txt)|*.zpl;*.prn;*.txt"
+msgstr ""
+
+#: zplview_main.rsfiltersave
+msgid "ZPL-Dateien (*.zpl)|*.zpl|Alle Dateien (*.*)|*.*"
+msgstr ""
+
+#: zplview_main.rsmousepos
+msgid "X %d  Y %d"
+msgstr ""
+
+#: zplview_main.rshistorytitle
+msgctxt "zplview_main.rshistorytitle"
+msgid "Verlauf"
+msgstr ""
+
+#: zplview_main.rshistorysearchhint
+msgid "Suchen nach Datum, Uhrzeit oder Text ..."
+msgstr ""
+
+#: zplview_settings.rsinvalidsize
+msgid "Breite und Höhe müssen Zahlen größer 0 und höchstens %s Zoll sein."
+msgstr ""
+
+#: zplview_settings.rsinvalidport
+msgid "Der TCP-Port muss eine Zahl zwischen 1 und 65535 sein."
+msgstr ""
+
+#: zplview_settings.rsinvalidbindadr
+msgid "Die Bind-Adresse muss eine IPv4-Adresse sein (z. B. 0.0.0.0 für alle Netzwerkkarten)."
+msgstr ""
+
+#: zplview_settings.rsinvalidchoice
+msgid "Bitte Auflösung und Rotation auswählen."
+msgstr ""
+
+#: zplview_settings.rsinvalidhistorydays
+msgid "Die Aufbewahrungsdauer muss zwischen 1 und 3650 Tagen liegen."
+msgstr ""
+
+#: zplview_settings.rsinvalidengineurl
+msgid "Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/)."
+msgstr ""

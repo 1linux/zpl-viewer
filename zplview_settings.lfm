@@ -1,10 +1,10 @@
 object FormSettings: TFormSettings
   Left = 410
-  Height = 376
+  Height = 408
   Top = 171
   Width = 685
   Caption = 'Einstellungen'
-  ClientHeight = 376
+  ClientHeight = 408
   ClientWidth = 685
   OnCloseQuery = FormCloseQuery
   Position = poMainFormCenter
@@ -12,7 +12,7 @@ object FormSettings: TFormSettings
   object BitBtn1: TBitBtn
     Left = 16
     Height = 30
-    Top = 331
+    Top = 363
     Width = 75
     Anchors = [akLeft, akBottom]
     Default = True
@@ -24,7 +24,7 @@ object FormSettings: TFormSettings
   object BitBtn2: TBitBtn
     Left = 578
     Height = 30
-    Top = 331
+    Top = 363
     Width = 91
     Anchors = [akRight, akBottom]
     Cancel = True
@@ -225,6 +225,43 @@ object FormSettings: TFormSettings
     ShowHint = True
     TabOrder = 16
   end
+  object ChbHistory: TCheckBox
+    Left = 16
+    Height = 19
+    Hint = 'Empfangene Jobs speichern, um sie später mit Pfeil hoch/runter erneut anzusehen'
+    Top = 256
+    Width = 120
+    Caption = 'Verlauf speichern'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 20
+  end
+  object Label8: TLabel
+    Left = 17
+    Height = 15
+    Top = 288
+    Width = 110
+    Caption = 'Aufbewahren (Tage)'
+    ParentColor = False
+  end
+  object EdtHistDays: TEdit
+    Left = 144
+    Height = 23
+    Top = 284
+    Width = 100
+    TabOrder = 21
+  end
+  object ChbAutoSize: TCheckBox
+    Left = 16
+    Height = 19
+    Hint = 'Breite (^PW) und Länge (^LL) aus dem ZPL-Code übernehmen, falls vorhanden; sonst gelten Breite/Höhe von oben'
+    Top = 320
+    Width = 200
+    Caption = 'Größe aus ZPL übernehmen'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 22
+  end
   object RGEngine: TRadioGroup
     Left = 326
     Height = 80
@@ -243,17 +280,17 @@ object FormSettings: TFormSettings
     ClientHeight = 60
     ClientWidth = 339
     ItemIndex = 0
+    OnClick = RGEngineClick
     Items.Strings = (
       'Labelary Free Service'
       'Labelary onPremise'
-      'Zebra Printer'
     )
     TabOrder = 17
   end
   object Edit1: TEdit
     Left = 326
     Height = 23
-    Hint = 'Rendering engine service URL or local printer''s address'
+    Hint = 'URL des eigenen Labelary-Servers, z. B. http://server:8080/v1/'
     Top = 280
     Width = 343
     ParentShowHint = False
@@ -263,9 +300,9 @@ object FormSettings: TFormSettings
   object Label7: TLabel
     Left = 264
     Height = 15
-    Top = 352
+    Top = 384
     Width = 76
-    Caption = 'ZPL Viewer 0.9'
+    Caption = 'ZPL Viewer 0.9.1'
     ParentColor = False
   end
 end

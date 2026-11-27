@@ -10,9 +10,11 @@ object Form1: TForm1
   Constraints.MinHeight = 300
   Constraints.MinWidth = 420
   Menu = MainMenu1
+  AllowDropFiles = True
   KeyPreview = True
   OnCreate = FormCreate
   OnDestroy = FormDestroy
+  OnDropFiles = FormDropFiles
   OnKeyDown = FormKeyDown
   OnResize = FormResize
   LCLVersion = '2.0.6.0'
@@ -24,6 +26,8 @@ object Form1: TForm1
     Align = alClient
     OnDragDrop = Image1DragDrop
     OnDragOver = Image1DragOver
+    OnMouseLeave = Image1MouseLeave
+    OnMouseMove = Image1MouseMove
     OnPaint = Image1Paint
     ParentShowHint = False
     Proportional = True
@@ -163,14 +167,87 @@ object Form1: TForm1
       TabOrder = 1
       TabStop = False
     end
+    object BJobPrev: TButton
+      Left = 491
+      Height = 25
+      Hint = 'Älterer Job (Pfeil hoch)'
+      Top = 3
+      Width = 30
+      Anchors = [akTop, akRight]
+      Caption = '↑'
+      OnClick = BJobPrevClick
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 2
+      TabStop = False
+    end
+    object LJobPos: TLabel
+      Left = 525
+      Height = 15
+      Top = 8
+      Width = 204
+      Alignment = taCenter
+      Anchors = [akTop, akRight]
+      AutoSize = False
+      Caption = 'Verlauf'
+      Cursor = crHandPoint
+      Hint = 'Verlauf durchsuchen (Strg+F)'
+      ParentColor = False
+      ParentShowHint = False
+      ShowHint = True
+      OnClick = MIHistoryClick
+    end
+    object BJobNext: TButton
+      Left = 733
+      Height = 25
+      Hint = 'Neuerer Job (Pfeil runter)'
+      Top = 3
+      Width = 30
+      Anchors = [akTop, akRight]
+      Caption = '↓'
+      OnClick = BJobNextClick
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 3
+      TabStop = False
+    end
   end
   object MainMenu1: TMainMenu
     left = 32
     object MenuItem1: TMenuItem
       Caption = 'Datei'
+      object MIOpen: TMenuItem
+        Caption = 'Öffnen ...'
+        ShortCut = 16463
+        OnClick = MIOpenClick
+      end
+      object MISaveAs: TMenuItem
+        Caption = 'Speichern unter ...'
+        ShortCut = 16467
+        OnClick = MISaveAsClick
+      end
+      object MICopyImage: TMenuItem
+        Caption = 'Bild kopieren (Strg+C)'
+        OnClick = MICopyImageClick
+      end
+      object MISep1: TMenuItem
+        Caption = '-'
+      end
       object MenuItem2: TMenuItem
         Caption = 'Einstellungen'
         OnClick = MenuItem2Click
+      end
+      object MIHistory: TMenuItem
+        Caption = 'Verlauf durchsuchen ...'
+        ShortCut = 16454
+        OnClick = MIHistoryClick
+      end
+      object MIClearHistory: TMenuItem
+        Caption = 'Verlauf löschen'
+        OnClick = MIClearHistoryClick
+      end
+      object MISep2: TMenuItem
+        Caption = '-'
       end
       object MenuItem3: TMenuItem
         Caption = 'Ende'

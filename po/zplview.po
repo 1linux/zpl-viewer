@@ -45,13 +45,68 @@ msgstr ""
 msgid ">"
 msgstr ""
 
+#: tform1.bjobprev.hint
+msgid "Älterer Job (Pfeil hoch)"
+msgstr ""
+
+#: tform1.bjobprev.caption
+msgid "↑"
+msgstr ""
+
+#: tform1.ljobpos.caption
+msgctxt "tform1.ljobpos.caption"
+msgid "Verlauf"
+msgstr ""
+
+#: tform1.ljobpos.hint
+msgid "Verlauf durchsuchen (Strg+F)"
+msgstr ""
+
+#: tform1.bjobnext.hint
+msgid "Neuerer Job (Pfeil runter)"
+msgstr ""
+
+#: tform1.bjobnext.caption
+msgid "↓"
+msgstr ""
+
 #: tform1.menuitem1.caption
 msgid "Datei"
+msgstr ""
+
+#: tform1.miopen.caption
+msgid "Öffnen ..."
+msgstr ""
+
+#: tform1.misaveas.caption
+msgid "Speichern unter ..."
+msgstr ""
+
+#: tform1.micopyimage.caption
+msgid "Bild kopieren (Strg+C)"
+msgstr ""
+
+#: tform1.misep1.caption
+msgctxt "tform1.misep1.caption"
+msgid "-"
 msgstr ""
 
 #: tform1.menuitem2.caption
 msgctxt "tform1.menuitem2.caption"
 msgid "Einstellungen"
+msgstr ""
+
+#: tform1.mihistory.caption
+msgid "Verlauf durchsuchen ..."
+msgstr ""
+
+#: tform1.miclearhistory.caption
+msgid "Verlauf löschen"
+msgstr ""
+
+#: tform1.misep2.caption
+msgctxt "tform1.misep2.caption"
+msgid "-"
 msgstr ""
 
 #: tform1.menuitem3.caption
@@ -139,16 +194,36 @@ msgstr ""
 msgid "Rohdaten speichern"
 msgstr ""
 
+#: tformsettings.chbhistory.hint
+msgid "Empfangene Jobs speichern, um sie später mit Pfeil hoch/runter erneut anzusehen"
+msgstr ""
+
+#: tformsettings.chbhistory.caption
+msgid "Verlauf speichern"
+msgstr ""
+
+#: tformsettings.label8.caption
+msgid "Aufbewahren (Tage)"
+msgstr ""
+
+#: tformsettings.chbautosize.hint
+msgid "Breite (^PW) und Länge (^LL) aus dem ZPL-Code übernehmen, falls vorhanden; sonst gelten Breite/Höhe von oben"
+msgstr ""
+
+#: tformsettings.chbautosize.caption
+msgid "Größe aus ZPL übernehmen"
+msgstr ""
+
 #: tformsettings.rgengine.caption
 msgid "Render Engine"
 msgstr ""
 
 #: tformsettings.edit1.hint
-msgid "Rendering engine service URL or local printer's address"
+msgid "URL des eigenen Labelary-Servers, z. B. http://server:8080/v1/"
 msgstr ""
 
 #: tformsettings.label7.caption
-msgid "ZPL Viewer 0.9"
+msgid "ZPL Viewer 0.9.1"
 msgstr ""
 
 #: zplview_main.rssslmissing
@@ -243,6 +318,59 @@ msgstr ""
 msgid "Einstellungen konnten nicht gespeichert werden:\n%s\n%s"
 msgstr ""
 
+#: zplview_main.rsjobpos
+msgid "%s  (%d/%d)"
+msgstr ""
+
+#: zplview_main.rshistorycount
+msgid "Verlauf: %d Jobs"
+msgstr ""
+
+#: zplview_main.rshistoryclearconfirm
+msgid "Den gesamten Verlauf (%d Jobs) löschen?"
+msgstr ""
+
+#: zplview_main.rshistoryloadfailed
+msgid "Job aus dem Verlauf konnte nicht gelesen werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rsnotzpl
+msgid "\"%s\" enthält keinen erkennbaren ZPL-Code (^XA ... ^XZ)."
+msgstr ""
+
+#: zplview_main.rsfiletoolarge
+msgid "\"%s\" ist größer als %d MB."
+msgstr ""
+
+#: zplview_main.rsopenfailed
+msgid "Datei konnte nicht gelesen werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rssavezplfailed
+msgid "ZPL-Code konnte nicht gespeichert werden:\n%s\n%s"
+msgstr ""
+
+#: zplview_main.rsfilteropen
+msgid "Alle Dateien (*.*)|*.*|ZPL-Dateien (*.zpl;*.prn;*.txt)|*.zpl;*.prn;*.txt"
+msgstr ""
+
+#: zplview_main.rsfiltersave
+msgid "ZPL-Dateien (*.zpl)|*.zpl|Alle Dateien (*.*)|*.*"
+msgstr ""
+
+#: zplview_main.rsmousepos
+msgid "X %d  Y %d"
+msgstr ""
+
+#: zplview_main.rshistorytitle
+msgctxt "zplview_main.rshistorytitle"
+msgid "Verlauf"
+msgstr ""
+
+#: zplview_main.rshistorysearchhint
+msgid "Suchen nach Datum, Uhrzeit oder Text ..."
+msgstr ""
+
 #: zplview_settings.rsinvalidsize
 msgid "Breite und Höhe müssen Zahlen größer 0 und höchstens %s Zoll sein."
 msgstr ""
@@ -257,4 +385,12 @@ msgstr ""
 
 #: zplview_settings.rsinvalidchoice
 msgid "Bitte Auflösung und Rotation auswählen."
+msgstr ""
+
+#: zplview_settings.rsinvalidhistorydays
+msgid "Die Aufbewahrungsdauer muss zwischen 1 und 3650 Tagen liegen."
+msgstr ""
+
+#: zplview_settings.rsinvalidengineurl
+msgid "Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/)."
 msgstr ""

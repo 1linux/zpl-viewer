@@ -23,23 +23,23 @@ msgstr ""
 
 #: tform1.brendermanual.caption
 msgid "Render"
-msgstr ""
+msgstr "Rendu"
 
 #: tform1.panel2.hint
 msgid "ZPL-Code ein-/ausblenden"
-msgstr ""
+msgstr "Afficher/masquer le code ZPL"
 
 #: tform1.tblock.hint
 msgid "Prevent your ZPL code from being overwritten"
-msgstr ""
+msgstr "Empêche que votre code ZPL soit écrasé"
 
 #: tform1.tblock.caption
 msgid "Locked"
-msgstr ""
+msgstr "Verrou"
 
 #: tform1.blabelprev.hint
 msgid "Vorheriges Etikett (Pfeil links)"
-msgstr ""
+msgstr "Étiquette précédente (flèche gauche)"
 
 #: tform1.blabelprev.caption
 msgid "<"
@@ -47,34 +47,88 @@ msgstr ""
 
 #: tform1.llabelpos.caption
 msgid "Etikett 1/1"
-msgstr ""
+msgstr "Étiquette 1/1"
 
 #: tform1.blabelnext.hint
 msgid "Nächstes Etikett (Pfeil rechts)"
-msgstr ""
+msgstr "Étiquette suivante (flèche droite)"
 
 #: tform1.blabelnext.caption
 msgid ">"
 msgstr ""
 
+#: tform1.bjobprev.hint
+msgid "Älterer Job (Pfeil hoch)"
+msgstr "Travail précédent (flèche haut)"
+
+#: tform1.bjobprev.caption
+msgid "↑"
+msgstr ""
+
+#: tform1.ljobpos.caption
+msgctxt "tform1.ljobpos.caption"
+msgid "Verlauf"
+msgstr "Historique"
+
+#: tform1.ljobpos.hint
+msgid "Verlauf durchsuchen (Strg+F)"
+msgstr "Rechercher dans l'historique (Ctrl+F)"
+
+#: tform1.bjobnext.hint
+msgid "Neuerer Job (Pfeil runter)"
+msgstr "Travail suivant (flèche bas)"
+
+#: tform1.bjobnext.caption
+msgid "↓"
+msgstr ""
+
 #: tform1.menuitem1.caption
 msgid "Datei"
+msgstr "Fichier"
+
+#: tform1.miopen.caption
+msgid "Öffnen ..."
+msgstr "Ouvrir ..."
+
+#: tform1.misaveas.caption
+msgid "Speichern unter ..."
+msgstr "Enregistrer sous ..."
+
+#: tform1.micopyimage.caption
+msgid "Bild kopieren (Strg+C)"
+msgstr "Copier l'image (Ctrl+C)"
+
+#: tform1.misep1.caption
+msgctxt "tform1.misep1.caption"
+msgid "-"
 msgstr ""
 
 #: tform1.menuitem2.caption
 msgctxt "tform1.menuitem2.caption"
 msgid "Einstellungen"
-msgstr "Settings"
+msgstr "Paramètres"
+
+#: tform1.mihistory.caption
+msgid "Verlauf durchsuchen ..."
+msgstr "Rechercher dans l'historique ..."
+
+#: tform1.miclearhistory.caption
+msgid "Verlauf löschen"
+msgstr "Effacer l'historique"
+
+#: tform1.misep2.caption
+msgctxt "tform1.misep2.caption"
+msgid "-"
+msgstr ""
 
 #: tform1.menuitem3.caption
 msgid "Ende"
-msgstr "End"
+msgstr "Quitter"
 
 #: tformsettings.caption
-#, fuzzy
 msgctxt "tformsettings.caption"
 msgid "Einstellungen"
-msgstr "Settings"
+msgstr "Paramètres"
 
 #: tformsettings.edtwidth.text
 msgid "EdtWidth"
@@ -86,23 +140,23 @@ msgstr ""
 
 #: tformsettings.label1.caption
 msgid "Auflösung DPI"
-msgstr ""
+msgstr "Résolution DPI"
 
 #: tformsettings.label2.caption
 msgid "Rotation"
-msgstr ""
+msgstr "Rotation"
 
 #: tformsettings.label3.caption
 msgid "Breite Inch"
-msgstr ""
+msgstr "Largeur (pouces)"
 
 #: tformsettings.label4.caption
 msgid "Höhe Inch"
-msgstr ""
+msgstr "Hauteur (pouces)"
 
 #: tformsettings.chbsave.caption
 msgid "PNG speichern"
-msgstr ""
+msgstr "Enregistrer PNG"
 
 #: tformsettings.edtpath.text
 msgid "EdtPath"
@@ -110,15 +164,15 @@ msgstr ""
 
 #: tformsettings.chbprint.caption
 msgid "Drucken"
-msgstr ""
+msgstr "Imprimer"
 
 #: tformsettings.chbraw.caption
 msgid "Raw Printer"
-msgstr ""
+msgstr "Impression brute (raw)"
 
 #: tformsettings.chbscript.caption
 msgid "Skript ausführen"
-msgstr ""
+msgstr "Exécuter un script"
 
 #: tformsettings.edtscript.text
 msgid "EdtScript"
@@ -134,7 +188,7 @@ msgstr ""
 
 #: tformsettings.label5.caption
 msgid "TCP Port"
-msgstr ""
+msgstr "Port TCP"
 
 #: tformsettings.edtbind.text
 msgid "0.0.0.0"
@@ -142,132 +196,213 @@ msgstr ""
 
 #: tformsettings.label6.caption
 msgid "Bind Adresse"
-msgstr ""
+msgstr "Adresse d'écoute"
 
 #: tformsettings.chbsaveraw.hint
 msgid "Save raw ZPL to current dir"
-msgstr ""
+msgstr "Enregistre les données brutes reçues dans rawdata.txt, dans le dossier PNG"
 
 #: tformsettings.chbsaveraw.caption
 msgid "Rohdaten speichern"
-msgstr ""
+msgstr "Enregistrer les données brutes"
+
+#: tformsettings.chbhistory.hint
+msgid "Empfangene Jobs speichern, um sie später mit Pfeil hoch/runter erneut anzusehen"
+msgstr "Enregistre les travaux reçus pour les revoir plus tard avec les flèches haut/bas"
+
+#: tformsettings.chbhistory.caption
+msgid "Verlauf speichern"
+msgstr "Conserver l'historique"
+
+#: tformsettings.label8.caption
+msgid "Aufbewahren (Tage)"
+msgstr "Conserver (jours)"
+
+#: tformsettings.chbautosize.hint
+msgid "Breite (^PW) und Länge (^LL) aus dem ZPL-Code übernehmen, falls vorhanden; sonst gelten Breite/Höhe von oben"
+msgstr "Reprend la largeur (^PW) et la longueur (^LL) du code ZPL s'ils sont présents ; sinon la largeur/hauteur ci-dessus est utilisée"
+
+#: tformsettings.chbautosize.caption
+msgid "Größe aus ZPL übernehmen"
+msgstr "Taille depuis le ZPL"
 
 #: tformsettings.rgengine.caption
 msgid "Render Engine"
-msgstr ""
+msgstr "Moteur de rendu"
 
 #: tformsettings.edit1.hint
-msgid "Rendering engine service URL or local printer's address"
-msgstr ""
+msgid "URL des eigenen Labelary-Servers, z. B. http://server:8080/v1/"
+msgstr "URL de votre propre serveur Labelary, par ex. http://server:8080/v1/"
 
 #: tformsettings.label7.caption
-msgid "ZPL Viewer 0.9"
+msgid "ZPL Viewer 0.9.1"
 msgstr ""
 
 #: zplview_main.rssslmissing
 msgid "OpenSSL konnte nicht geladen werden.\nlibssl-1_1.dll und libcrypto-1_1.dll müssen im Programmverzeichnis liegen."
-msgstr ""
+msgstr "Impossible de charger OpenSSL.\nlibssl-1_1.dll et libcrypto-1_1.dll doivent se trouver dans le dossier du programme."
 
 #: zplview_main.rslabelaryhttperror
 msgid "Labelary Error (HTTP %d):\n%s"
-msgstr ""
+msgstr "Erreur Labelary (HTTP %d) :\n%s"
 
 #: zplview_main.rsnomessage
 msgid "(keine Meldung) %s"
-msgstr ""
+msgstr "(aucun message) %s"
 
 #: zplview_main.rsretryafter
 msgid "Wiederholung frühestens in %s Sekunden möglich."
-msgstr ""
+msgstr "Veuillez patienter au moins %s secondes avant de réessayer."
 
 #: zplview_main.rsincompletepng
 msgid "Labelary meldet HTTP 200, lieferte aber kein vollständiges PNG.\nEmpfangen: %d Bytes."
-msgstr ""
+msgstr "Labelary a répondu HTTP 200, mais sans PNG complet.\nReçu : %d octets."
 
 #: zplview_main.rsresponsestart
 msgid "Anfang der Antwort:"
-msgstr ""
+msgstr "Début de la réponse :"
 
 #: zplview_main.rsrawdatafile
 msgid "Rohdaten: %s"
-msgstr ""
+msgstr "Données brutes : %s"
 
 #: zplview_main.rspngdecodefailed
 msgid "PNG konnte nicht dekodiert werden (%s: %s).\nEmpfangen: %d Bytes."
-msgstr ""
+msgstr "Impossible de décoder le PNG (%s: %s).\nReçu : %d octets."
 
 #: zplview_main.rsconnectfailed
 msgid "Verbindung zu Labelary fehlgeschlagen:\n%s: %s\n\nURL: %s"
-msgstr ""
+msgstr "Échec de la connexion à Labelary :\n%s: %s\n\nURL : %s"
 
 #: zplview_main.rsprinterinvalid
 msgid "Eingestellter Drucker ungültig"
-msgstr ""
+msgstr "L'imprimante configurée n'est pas valide."
 
 #: zplview_main.rsnothingtoprint
 msgid "Es gibt nichts zu drucken!"
-msgstr ""
+msgstr "Il n'y a rien à imprimer !"
 
 #: zplview_main.rsprintfailed
 msgid "Drucken fehlgeschlagen:\n%s"
-msgstr ""
+msgstr "Échec de l'impression :\n%s"
 
 #: zplview_main.rssavepngfailed
 msgid "PNG konnte nicht gespeichert werden:\n%s\n%s"
-msgstr ""
+msgstr "Impossible d'enregistrer le PNG :\n%s\n%s"
 
 #: zplview_main.rssaverawfailed
 msgid "Rohdaten konnten nicht gespeichert werden:\n%s\n%s"
-msgstr ""
+msgstr "Impossible d'enregistrer les données brutes :\n%s\n%s"
 
 #: zplview_main.rsserverstartfailed
 msgid "Der Empfang auf %s:%d konnte nicht gestartet werden:\n%s\n\nIst der Port bereits belegt (z. B. durch eine zweite Instanz)?"
-msgstr ""
+msgstr "Impossible de démarrer la réception sur %s:%d :\n%s\n\nLe port est-il déjà utilisé (par exemple par une deuxième instance) ?"
 
 #: zplview_main.rsserveroff
 msgid "Port %d: aus"
-msgstr ""
+msgstr "Port %d : désactivé"
 
 #: zplview_main.rsjobtoolarge
 msgid "Empfangener Job ist größer als %d MB und wurde verworfen."
-msgstr ""
+msgstr "Le travail reçu dépasse %d Mo et a été rejeté."
 
 #: zplview_main.rstexttoolarge
 msgid "Der ZPL-Code ist größer als %d MB."
-msgstr ""
+msgstr "Le code ZPL dépasse %d Mo."
 
 #: zplview_main.rslabelpos
 msgid "Etikett %d/%d"
-msgstr ""
+msgstr "Étiquette %d/%d"
 
 #: zplview_main.rslabelloading
 msgid "Lade Etikett %d/%d ..."
-msgstr ""
+msgstr "Chargement de l'étiquette %d/%d ..."
 
 #: zplview_main.rslabelfailed
 msgid "Etikett %d/%d konnte nicht geladen werden.\n\n%s"
-msgstr ""
+msgstr "Impossible de charger l'étiquette %d/%d.\n\n%s"
 
 #: zplview_main.rsoutputaborted
 msgid "Speichern/Drucken wurde abgebrochen."
-msgstr ""
+msgstr "L'enregistrement/l'impression a été annulé(e)."
 
 #: zplview_main.rssavesettingsfailed
 msgid "Einstellungen konnten nicht gespeichert werden:\n%s\n%s"
+msgstr "Impossible d'enregistrer les paramètres :\n%s\n%s"
+
+#: zplview_main.rsjobpos
+msgid "%s  (%d/%d)"
+msgstr "%s  (%d/%d)"
+
+#: zplview_main.rshistorycount
+msgid "Verlauf: %d Jobs"
+msgstr "Historique : %d travaux"
+
+#: zplview_main.rshistoryclearconfirm
+msgid "Den gesamten Verlauf (%d Jobs) löschen?"
+msgstr "Supprimer tout l'historique (%d travaux) ?"
+
+#: zplview_main.rshistoryloadfailed
+msgid "Job aus dem Verlauf konnte nicht gelesen werden:\n%s\n%s"
+msgstr "Impossible de lire le travail depuis l'historique :\n%s\n%s"
+
+#: zplview_main.rsnotzpl
+msgid "\"%s\" enthält keinen erkennbaren ZPL-Code (^XA ... ^XZ)."
+msgstr "« %s » ne contient pas de code ZPL reconnaissable (^XA ... ^XZ)."
+
+#: zplview_main.rsfiletoolarge
+msgid "\"%s\" ist größer als %d MB."
+msgstr "« %s » dépasse %d Mo."
+
+#: zplview_main.rsopenfailed
+msgid "Datei konnte nicht gelesen werden:\n%s\n%s"
+msgstr "Impossible de lire le fichier :\n%s\n%s"
+
+#: zplview_main.rssavezplfailed
+msgid "ZPL-Code konnte nicht gespeichert werden:\n%s\n%s"
+msgstr "Impossible d'enregistrer le code ZPL :\n%s\n%s"
+
+#: zplview_main.rsfilteropen
+msgid "Alle Dateien (*.*)|*.*|ZPL-Dateien (*.zpl;*.prn;*.txt)|*.zpl;*.prn;*.txt"
+msgstr "Tous les fichiers (*.*)|*.*|Fichiers ZPL (*.zpl;*.prn;*.txt)|*.zpl;*.prn;*.txt"
+
+#: zplview_main.rsfiltersave
+msgid "ZPL-Dateien (*.zpl)|*.zpl|Alle Dateien (*.*)|*.*"
+msgstr "Fichiers ZPL (*.zpl)|*.zpl|Tous les fichiers (*.*)|*.*"
+
+#: zplview_main.rsmousepos
+msgid "X %d  Y %d"
 msgstr ""
+
+#: zplview_main.rshistorytitle
+msgctxt "zplview_main.rshistorytitle"
+msgid "Verlauf"
+msgstr "Historique"
+
+#: zplview_main.rshistorysearchhint
+msgid "Suchen nach Datum, Uhrzeit oder Text ..."
+msgstr "Rechercher par date, heure ou texte ..."
 
 #: zplview_settings.rsinvalidsize
 msgid "Breite und Höhe müssen Zahlen größer 0 und höchstens %s Zoll sein."
-msgstr ""
+msgstr "La largeur et la hauteur doivent être des nombres supérieurs à 0 et d'au plus %s pouces."
 
 #: zplview_settings.rsinvalidport
 msgid "Der TCP-Port muss eine Zahl zwischen 1 und 65535 sein."
-msgstr ""
+msgstr "Le port TCP doit être un nombre compris entre 1 et 65535."
 
 #: zplview_settings.rsinvalidbindadr
 msgid "Die Bind-Adresse muss eine IPv4-Adresse sein (z. B. 0.0.0.0 für alle Netzwerkkarten)."
-msgstr ""
+msgstr "L'adresse d'écoute doit être une adresse IPv4 (par ex. 0.0.0.0 pour toutes les cartes réseau)."
 
 #: zplview_settings.rsinvalidchoice
 msgid "Bitte Auflösung und Rotation auswählen."
-msgstr ""
+msgstr "Veuillez sélectionner la résolution et la rotation."
+
+#: zplview_settings.rsinvalidhistorydays
+msgid "Die Aufbewahrungsdauer muss zwischen 1 und 3650 Tagen liegen."
+msgstr "La durée de conservation doit être comprise entre 1 et 3650 jours."
+
+#: zplview_settings.rsinvalidengineurl
+msgid "Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/)."
+msgstr "Pour votre propre serveur Labelary, veuillez saisir une URL commençant par http:// ou https:// (par ex. http://server:8080/v1/)."

@@ -8,7 +8,9 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
   StdCtrls, ComCtrls, Sockets, ssockets, fphttpclient, openssl, opensslsockets,
   zplview_settings, dateutils,
-  INIFiles, Printers, lazlogger, DefaultTranslator, LCLType, LCLIntf, Math;
+  INIFiles, Printers, lazlogger, DefaultTranslator, LCLType, LCLIntf, Math,
+  Clipbrd, InterfaceBase, LazUTF8, LCLStrConsts,
+  fileinfo{$IFDEF WINDOWS}, winpeimagereader{$ENDIF};
 
 const
   MAX_ZPL_SIZE         = 4*1024*1024; // Obergrenze fuer einen ZPL-Job (Bytes)
@@ -24,6 +26,10 @@ const
   CODE_PANEL_MIN_OPEN  = 50;          // ab dieser Breite gilt das Panel als offen
   CODE_PANEL_WIDTH     = 450;         // Breite des aufgeklappten Code-Panels
   IMAGE_MIN_WIDTH      = 200;         // Mindestbreite fuer das Etikettenbild
+  HISTORY_MAX          = 1000;        // hoechstens so viele Jobs im Verlauf
+  HISTORY_EXT          = '.zpl';
+  LABELARY_PUBLIC_URL  = 'https://api.labelary.com/v1/';
+  PROJECT_URL          = 'https://github.com/1linux/zpl-viewer';
 
 resourcestring
   rsSslMissing        = 'OpenSSL konnte nicht geladen werden.'+LineEnding+
@@ -53,6 +59,19 @@ resourcestring
   rsLabelFailed       = 'Etikett %d/%d konnte nicht geladen werden.'+LineEnding+LineEnding+'%s';
   rsOutputAborted     = 'Speichern/Drucken wurde abgebrochen.';
   rsSaveSettingsFailed= 'Einstellungen konnten nicht gespeichert werden:'+LineEnding+'%s'+LineEnding+'%s';
+  rsJobPos            = '%s  (%d/%d)';
+  rsHistoryCount      = 'Verlauf: %d Jobs';
+  rsHistoryClearConfirm = 'Den gesamten Verlauf (%d Jobs) löschen?';
+  rsHistoryLoadFailed = 'Job aus dem Verlauf konnte nicht gelesen werden:'+LineEnding+'%s'+LineEnding+'%s';
+  rsNotZpl            = '"%s" enthält keinen erkennbaren ZPL-Code (^XA ... ^XZ).';
+  rsFileTooLarge      = '"%s" ist größer als %d MB.';
+  rsOpenFailed        = 'Datei konnte nicht gelesen werden:'+LineEnding+'%s'+LineEnding+'%s';
+  rsSaveZplFailed     = 'ZPL-Code konnte nicht gespeichert werden:'+LineEnding+'%s'+LineEnding+'%s';
+  rsFilterOpen        = 'Alle Dateien (*.*)|*.*|ZPL-Dateien (*.zpl;*.prn;*.txt)|*.zpl;*.prn;*.txt';
+  rsFilterSave        = 'ZPL-Dateien (*.zpl)|*.zpl|Alle Dateien (*.*)|*.*';
+  rsMousePos          = 'X %d  Y %d';
+  rsHistoryTitle      = 'Verlauf';
+  rsHistorySearchHint = 'Suchen nach Datum, Uhrzeit oder Text ...';
 
 type
   TRulerKind = (rkNone, rkVertical, rkHorizontal);
@@ -65,12 +84,22 @@ type
   { TForm1 }
 
   TForm1 = class(TForm)
+    BJobNext: TButton;
+    BJobPrev: TButton;
     BLabelNext: TButton;
     BLabelPrev: TButton;
     BRenderManual: TButton;
     Image1: TImage;
+    LJobPos: TLabel;
     LLabelPos: TLabel;
     MainMenu1: TMainMenu;
+    MIClearHistory: TMenuItem;
+    MICopyImage: TMenuItem;
+    MIHistory: TMenuItem;
+    MIOpen: TMenuItem;
+    MISaveAs: TMenuItem;
+    MISep1: TMenuItem;
+    MISep2: TMenuItem;
     MSourceCode: TMemo;
     MenuItem1: TMenuItem;
     MenuItem2: TMenuItem;
@@ -83,19 +112,29 @@ type
     StatusBar1: TStatusBar;
     TBLock: TToggleBox;
     procedure AcceptTimerTimer(Sender: TObject);
+    procedure BJobNextClick(Sender: TObject);
+    procedure BJobPrevClick(Sender: TObject);
     procedure BLabelNextClick(Sender: TObject);
     procedure BLabelPrevClick(Sender: TObject);
     procedure BRenderManualClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
+    procedure FormDropFiles(Sender: TObject; const FileNames: array of String);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FormResize(Sender: TObject);
     procedure Image1DragDrop(Sender, Source: TObject; X, Y: Integer);
     procedure Image1DragOver(Sender, Source: TObject; X, Y: Integer;
       State: TDragState; var Accept: Boolean);
+    procedure Image1MouseLeave(Sender: TObject);
+    procedure Image1MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure Image1Paint(Sender: TObject);
     procedure MenuItem2Click(Sender: TObject);
     procedure MenuItem3Click(Sender: TObject);
+    procedure MIClearHistoryClick(Sender: TObject);
+    procedure MICopyImageClick(Sender: TObject);
+    procedure MIHistoryClick(Sender: TObject);
+    procedure MIOpenClick(Sender: TObject);
+    procedure MISaveAsClick(Sender: TObject);
     procedure MSourceCodeChange(Sender: TObject);
     procedure Panel2Click(Sender: TObject);
     procedure Shape1EndDrag(Sender, Target: TObject; X, Y: Integer);
@@ -121,6 +160,19 @@ type
     FCodeGrow : Integer;       // um so viel ist das Fenster beim Aufklappen gewachsen
     FCodeShift: Integer;       // um so viel ist das Fenster dabei nach links gerueckt
     FCodeOpen : Boolean;       // Code-Panel aufgeklappt
+    FHistory  : TStringList;   // Verlauf: Dateinamen der gespeicherten Jobs, alt -> neu
+    FHistIndex: Integer;       // angezeigter Job im Verlauf, -1 = keiner
+    FUserAgent: string;        // User-Agent fuer Labelary-Anfragen
+    function  HistoryDir: string;
+    function  HistoryTime(const FileName: string): TDateTime;
+    procedure LoadHistory;
+    procedure AddToHistory(const data: string);
+    procedure PruneHistory;
+    procedure GotoJob(Index: Integer);
+    function  LabelaryBaseUrl: string;
+    procedure LabelSizeInches(out W, H: Double);
+    procedure OpenZplFile(const FileName: string);
+    procedure FlashTaskbar;
     function  StartServer(const ABindAdr: string; APort: Integer): Boolean;
     procedure StopServer;
     procedure ReadJetData(Sender: TObject; DataStream: TSocketStream);
@@ -159,6 +211,225 @@ var
 implementation
 
 {$R *.lfm}
+
+{$IFDEF WINDOWS}
+// Nur diese eine Funktion aus user32 - die komplette Windows-Unit wuerde
+// Namen wie DeleteFile ueberdecken.
+type
+  TFlashWInfoRec = record
+    cbSize   : LongWord;
+    hwnd     : THandle;
+    dwFlags  : LongWord;
+    uCount   : LongWord;
+    dwTimeout: LongWord;
+  end;
+const
+  FLASHW_ALL       = $00000003;
+  FLASHW_TIMERNOFG = $0000000C;
+function FlashWindowEx(var pfwi: TFlashWInfoRec): LongBool; stdcall;
+  external 'user32' name 'FlashWindowEx';
+{$ENDIF}
+
+type
+  { Kleines Suchfenster fuer den Verlauf: Suchfeld + Liste, neueste oben.
+    Wird zur Laufzeit erzeugt (kein eigenes Formular/lfm noetig). }
+  TJobPicker = class(TForm)
+  private
+    FEdit: TEdit;
+    FList: TListBox;
+    FAll: TStringList;       // alle Eintraege; Objects = Index in FHistory
+    procedure FilterChange(Sender: TObject);
+    procedure ListDblClick(Sender: TObject);
+    procedure EditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+  public
+    constructor CreatePicker(AOwner: TComponent; Entries: TStringList);
+    destructor Destroy; override;
+    function SelectedIndex: Integer;
+  end;
+
+constructor TJobPicker.CreatePicker(AOwner: TComponent; Entries: TStringList);
+var
+  pnl: TPanel;
+  b: TButton;
+begin
+  inherited CreateNew(AOwner);
+  Caption:=rsHistoryTitle;
+  Width:=600;
+  Height:=440;
+  Position:=poMainFormCenter;
+  BorderIcons:=[biSystemMenu];
+  FAll:=TStringList.Create;
+  FAll.Assign(Entries);
+
+  FEdit:=TEdit.Create(Self);
+  FEdit.Parent:=Self;
+  FEdit.Align:=alTop;
+  FEdit.BorderSpacing.Around:=6;
+  FEdit.TextHint:=rsHistorySearchHint;
+  FEdit.OnChange:=@FilterChange;
+  FEdit.OnKeyDown:=@EditKeyDown;
+
+  pnl:=TPanel.Create(Self);
+  pnl.Parent:=Self;
+  pnl.Align:=alBottom;
+  pnl.Height:=40;
+  pnl.BevelOuter:=bvNone;
+  b:=TButton.Create(Self);          // zuerst erzeugt = ganz rechts
+  b.Parent:=pnl;
+  b.Align:=alRight;
+  b.Width:=90;
+  b.BorderSpacing.Around:=6;
+  b.Caption:=rsMbCancel;
+  b.Cancel:=True;
+  b.ModalResult:=mrCancel;
+  b:=TButton.Create(Self);
+  b.Parent:=pnl;
+  b.Align:=alRight;
+  b.Width:=90;
+  b.BorderSpacing.Around:=6;
+  b.Caption:=rsMbOK;
+  b.Default:=True;
+  b.ModalResult:=mrOK;
+
+  FList:=TListBox.Create(Self);
+  FList.Parent:=Self;
+  FList.Align:=alClient;
+  FList.BorderSpacing.Left:=6;
+  FList.BorderSpacing.Right:=6;
+  FList.OnDblClick:=@ListDblClick;
+
+  FilterChange(nil);
+  ActiveControl:=FEdit;
+end;
+
+destructor TJobPicker.Destroy;
+begin
+  FAll.Free;
+  inherited Destroy;
+end;
+
+// Filtert beim Tippen: Datum, Uhrzeit oder Inhalt (Gross-/Kleinschreibung egal)
+procedure TJobPicker.FilterChange(Sender: TObject);
+var
+  i: Integer;
+  f: string;
+begin
+  f:=UTF8LowerCase(Trim(FEdit.Text));
+  FList.Items.BeginUpdate;
+  try
+    FList.Items.Clear;
+    for i:=0 to FAll.Count-1 do
+      if (f='') or (Pos(f, UTF8LowerCase(FAll[i]))>0) then
+        FList.Items.AddObject(FAll[i], FAll.Objects[i]);
+  finally
+    FList.Items.EndUpdate;
+  end;
+  if FList.Items.Count>0 then
+    FList.ItemIndex:=0;
+end;
+
+// Pfeiltasten im Suchfeld bewegen die Auswahl in der Liste
+procedure TJobPicker.EditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  case Key of
+    VK_DOWN: if FList.ItemIndex<FList.Items.Count-1 then FList.ItemIndex:=FList.ItemIndex+1;
+    VK_UP:   if FList.ItemIndex>0 then FList.ItemIndex:=FList.ItemIndex-1;
+    VK_NEXT: FList.ItemIndex:=Min(FList.Items.Count-1, FList.ItemIndex+10);
+    VK_PRIOR:FList.ItemIndex:=Max(0, FList.ItemIndex-10);
+  else
+    exit;
+  end;
+  Key:=0;
+end;
+
+procedure TJobPicker.ListDblClick(Sender: TObject);
+begin
+  if FList.ItemIndex>=0 then
+    ModalResult:=mrOK;
+end;
+
+function TJobPicker.SelectedIndex: Integer;
+begin
+  if FList.ItemIndex<0 then
+    Result:=-1
+  else
+    Result:=PtrInt(FList.Items.Objects[FList.ItemIndex]);
+end;
+
+// Kurzvorschau eines Jobs fuer die Suche: Anzahl Etiketten und die ersten
+// Texte aus ^FD...^FS, z. B. "[3]  Mueller GmbH | 4711"
+function HistoryPreview(const FileName: string): string;
+const
+  MAX_READ = 65536;
+var
+  fs: TFileStream;
+  s, part: string;
+  p, q, n, labels: Integer;
+begin
+  Result:='';
+  try
+    fs:=TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
+    try
+      SetLength(s, Min(fs.Size, MAX_READ));
+      if s<>'' then fs.ReadBuffer(s[1], Length(s));
+    finally
+      fs.Free;
+    end;
+  except
+    exit;
+  end;
+  n:=0;
+  p:=1;
+  while n<3 do
+  begin
+    p:=Pos('^FD',s,p);
+    if p=0 then break;
+    inc(p,3);
+    q:=Pos('^FS',s,p);
+    if q=0 then q:=Length(s)+1;
+    part:=Trim(Copy(s,p,Min(q-p,40)));
+    if part<>'' then begin
+      if Result<>'' then Result:=Result+' | ';
+      Result:=Result+part;
+      inc(n);
+    end;
+    p:=q;
+  end;
+  labels:=0;
+  p:=1;
+  repeat
+    p:=Pos('^XA',s,p);
+    if p>0 then begin
+      inc(labels);
+      inc(p,3);
+    end;
+  until p=0;
+  if labels>1 then
+    Result:=Format('[%d]  %s',[labels,Result]);
+  Result:=StringReplace(StringReplace(Result,#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]);
+end;
+
+// "zplViewer/0.10.0.131 (+https://github.com/1linux/zpl-viewer)"
+function BuildUserAgent: string;
+var
+  info: TFileVersionInfo;
+  ver: string;
+begin
+  ver:='';
+  info:=TFileVersionInfo.Create(nil);
+  try
+    try
+      info.ReadFileInfo;
+      ver:=info.VersionStrings.Values['FileVersion'];
+    except
+      ver:='';
+    end;
+  finally
+    info.Free;
+  end;
+  if ver='' then ver:='0';
+  Result:=Format('zplViewer/%s (+%s)',[ver,PROJECT_URL]);
+end;
 
 { TForm1 }
 
@@ -261,6 +532,9 @@ begin
   zpldata:='';
   jobCnt:=0;
   FBusy:=False;
+  FHistory:=TStringList.Create;
+  FHistIndex:=-1;
+  FUserAgent:=BuildUserAgent;
 
   SetLength(rulers,0);
   rulerDragKind:=rkNone;
@@ -276,6 +550,9 @@ begin
   inifile:=IniFileName();
   ResetSettings;
   LoadSettings;
+  LoadHistory;
+  PruneHistory;
+  UpdateLabelNav;
 
   StartServer(settings.bindadr, settings.tcpport);
   UpdateStatusInfo;
@@ -285,24 +562,52 @@ procedure TForm1.FormDestroy(Sender: TObject);
 begin
   StopServer;
   ClearLabels;
+  FreeAndNil(FHistory);
 end;
 
 // Blaettern per Tastatur - aber nicht, solange im ZPL-Editor getippt wird.
 // Ist das Code-Panel eingeklappt, behaelt der Editor oft trotzdem den Fokus;
 // dann gehoeren die Tasten der Navigation.
+//   links/rechts, Bild auf/ab, Pos1/Ende: Etiketten innerhalb eines Jobs
+//   hoch/runter: aeltere/neuere Jobs aus dem Verlauf ("Filmrolle")
 procedure TForm1.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var hasLabels: Boolean;
 begin
-  if (Shift<>[]) or (Length(FLabels)<2) then exit;
   if (ActiveControl is TCustomEdit) and FCodeOpen then exit;
+  // Strg+C: Etikettenbild in die Zwischenablage (im Editor bleibt Strg+C Text kopieren)
+  if (Shift=[ssCtrl]) and (Key=VK_C) then begin
+    MICopyImageClick(nil);
+    Key:=0;
+    exit;
+  end;
+  if Shift<>[] then exit;
+  hasLabels:=Length(FLabels)>1;
   case Key of
-    VK_LEFT, VK_PRIOR: GotoLabel(FLabelIndex-1);
-    VK_RIGHT, VK_NEXT: GotoLabel(FLabelIndex+1);
-    VK_HOME:           GotoLabel(0);
-    VK_END:            GotoLabel(High(FLabels));
+    VK_LEFT, VK_PRIOR: if hasLabels then GotoLabel(FLabelIndex-1) else exit;
+    VK_RIGHT, VK_NEXT: if hasLabels then GotoLabel(FLabelIndex+1) else exit;
+    VK_HOME:           if hasLabels then GotoLabel(0) else exit;
+    VK_END:            if hasLabels then GotoLabel(High(FLabels)) else exit;
+    VK_UP:             if FHistory.Count>0 then BJobPrevClick(nil) else exit;
+    VK_DOWN:           if FHistIndex>=0 then BJobNextClick(nil) else exit;
   else
     exit;
   end;
   Key:=0;
+end;
+
+// Aelterer Job. Ist noch keiner aus dem Verlauf angezeigt (z. B. direkt nach
+// dem Start), geht es mit dem neuesten los.
+procedure TForm1.BJobPrevClick(Sender: TObject);
+begin
+  if FHistIndex<0 then
+    GotoJob(FHistory.Count-1)
+  else
+    GotoJob(FHistIndex-1);
+end;
+
+procedure TForm1.BJobNextClick(Sender: TObject);
+begin
+  if FHistIndex>=0 then GotoJob(FHistIndex+1);
 end;
 
 procedure TForm1.BLabelPrevClick(Sender: TObject);
@@ -501,6 +806,8 @@ begin
 
   SaveSettings;
   UpdateStatusInfo;
+  PruneHistory;            // evtl. kuerzere Aufbewahrungsdauer
+  UpdateLabelNav;
   // Nur neu anzeigen - Speichern/Drucken passiert beim Empfang eines Jobs
   if zpldata<>'' then GetLabelaryData(False, True);
 end;
@@ -508,6 +815,52 @@ end;
 procedure TForm1.MenuItem3Click(Sender: TObject);
 begin
   Close;
+end;
+
+// Verlauf durchsuchen (Strg+F oder Klick auf die Datumsanzeige): direkt zu
+// einem Job springen statt hundertfach Pfeil hoch zu druecken
+procedure TForm1.MIHistoryClick(Sender: TObject);
+var
+  entries: TStringList;
+  i, idx: Integer;
+  dlg: TJobPicker;
+begin
+  if FBusy or (FHistory.Count=0) then exit;
+  entries:=TStringList.Create;
+  try
+    Screen.Cursor:=crHourGlass;
+    try
+      for i:=FHistory.Count-1 downto 0 do      // neueste oben
+        entries.AddObject(DateTimeToStr(HistoryTime(FHistory[i]))+'    '+
+                          HistoryPreview(FHistory[i]), TObject(PtrInt(i)));
+    finally
+      Screen.Cursor:=crDefault;
+    end;
+    dlg:=TJobPicker.CreatePicker(Self, entries);
+    try
+      if dlg.ShowModal=mrOK then begin
+        idx:=dlg.SelectedIndex;
+        if idx>=0 then GotoJob(idx);
+      end;
+    finally
+      dlg.Free;
+    end;
+  finally
+    entries.Free;
+  end;
+end;
+
+procedure TForm1.MIClearHistoryClick(Sender: TObject);
+var i: Integer;
+begin
+  if FHistory.Count=0 then exit;
+  if MessageDlg(Format(rsHistoryClearConfirm,[FHistory.Count]),
+                mtConfirmation, [mbYes, mbNo], 0)<>mrYes then exit;
+  for i:=0 to FHistory.Count-1 do
+    DeleteFile(FHistory[i]);
+  FHistory.Clear;
+  FHistIndex:=-1;
+  UpdateLabelNav;
 end;
 
 procedure TForm1.MSourceCodeChange(Sender: TObject);
@@ -672,7 +1025,339 @@ begin
     TBLock.Checked:=false;     // OnChange des Memos setzt den Lock sonst automatisch
   end;
   if settings.saverawdata then SaveRaw(zpldata);
+  AddToHistory(zpldata);       // neuer Job = neuester Eintrag der Filmrolle
   GetLabelaryData(True);
+  FlashTaskbar;                // Hinweis, falls das Fenster im Hintergrund ist
+end;
+
+{ ---- Verlauf ("Filmrolle") ------------------------------------------------- }
+
+// Gespeichert wird nur der ZPL-Text (wenige KB je Job), neben der INI-Datei:
+// %APPDATA%\zplview_history\ bzw. im portablen Modus neben der EXE.
+function TForm1.HistoryDir: string;
+begin
+  Result:=ExtractFilePath(ExpandFileName(inifile))+
+          ChangeFileExt(ExtractFileName(Application.ExeName),'')+'_history'+PathDelim;
+end;
+
+// Zeitpunkt des Jobs aus dem Dateinamen (yyyymmdd_hhnnss_zzz.zpl)
+function TForm1.HistoryTime(const FileName: string): TDateTime;
+var n: string;
+begin
+  n:=ExtractFileName(FileName);
+  if not ((Length(n)>=19) and TryEncodeDateTime(
+       StrToIntDef(Copy(n,1,4),0), StrToIntDef(Copy(n,5,2),0), StrToIntDef(Copy(n,7,2),0),
+       StrToIntDef(Copy(n,10,2),99), StrToIntDef(Copy(n,12,2),99), StrToIntDef(Copy(n,14,2),99),
+       StrToIntDef(Copy(n,17,3),0), Result)) then
+    Result:=FileDateToDateTime(FileAge(FileName));
+end;
+
+procedure TForm1.LoadHistory;
+var
+  sr: TSearchRec;
+  dir: string;
+begin
+  FHistory.Clear;
+  FHistIndex:=-1;
+  dir:=HistoryDir;
+  if FindFirst(dir+'*'+HISTORY_EXT, faAnyFile, sr)=0 then
+  try
+    repeat
+      if (sr.Attr and faDirectory)=0 then
+        FHistory.Add(dir+sr.Name);
+    until FindNext(sr)<>0;
+  finally
+    FindClose(sr);
+  end;
+  FHistory.Sort;    // Dateinamen beginnen mit dem Zeitstempel -> alt nach neu
+end;
+
+procedure TForm1.AddToHistory(const data: string);
+var
+  dir, base, fn: string;
+  n: Integer;
+  fs: TFileStream;
+begin
+  if (not settings.history) or (data='') then exit;
+  dir:=HistoryDir;
+  base:=dir+FormatDateTime('yyyymmdd"_"hhnnss"_"zzz', Now);
+  fn:=base+HISTORY_EXT;
+  n:=1;
+  while FileExists(fn) do begin
+    fn:=Format('%s-%d%s',[base,n,HISTORY_EXT]);
+    inc(n);
+  end;
+  try
+    ForceDirectories(dir);
+    fs:=TFileStream.Create(fn, fmCreate);
+    try
+      fs.WriteBuffer(data[1], Length(data));
+    finally
+      fs.Free;
+    end;
+  except
+    // Ein nicht schreibbarer Verlauf soll nicht bei jedem Job stoeren
+    on E: Exception do begin
+      DebugLn('Verlauf nicht gespeichert: '+E.Message);
+      exit;
+    end;
+  end;
+  FHistory.Add(fn);
+  FHistIndex:=FHistory.Count-1;
+  PruneHistory;
+end;
+
+// Aelter als die Aufbewahrungsdauer oder mehr als HISTORY_MAX Jobs: weg damit
+procedure TForm1.PruneHistory;
+var
+  limit: TDateTime;
+  i: Integer;
+begin
+  limit:=Now-settings.historydays;
+  i:=0;
+  while i<FHistory.Count do
+    if (FHistory.Count>HISTORY_MAX) or (HistoryTime(FHistory[i])<limit) then
+    begin
+      DeleteFile(FHistory[i]);
+      FHistory.Delete(i);
+      if FHistIndex>=i then Dec(FHistIndex);
+    end
+    else
+      inc(i);
+  if FHistIndex<-1 then FHistIndex:=-1;
+end;
+
+// Job aus dem Verlauf anzeigen - nur ansehen, kein Speichern/Drucken
+procedure TForm1.GotoJob(Index: Integer);
+var
+  s: string;
+  fs: TFileStream;
+begin
+  if FBusy or (Index<0) or (Index>=FHistory.Count) or (Index=FHistIndex) then exit;
+  try
+    fs:=TFileStream.Create(FHistory[Index], fmOpenRead or fmShareDenyWrite);
+    try
+      SetLength(s, fs.Size);
+      if s<>'' then fs.ReadBuffer(s[1], Length(s));
+    finally
+      fs.Free;
+    end;
+  except
+    on E: Exception do begin
+      ShowMessage(Format(rsHistoryLoadFailed,[FHistory[Index],E.Message]));
+      exit;
+    end;
+  end;
+  FHistIndex:=Index;
+  zpldata:=s;
+  if not TBLock.Checked then begin
+    MSourceCode.Text:=zpldata;
+    TBLock.Checked:=false;
+  end;
+  GetLabelaryData(False);
+  UpdateLabelNav;          // auch wenn Labelary einen Fehler meldet
+end;
+
+{ ---- Dateien, Zwischenablage, Hinweise ------------------------------------- }
+
+// Erkennbarer ZPL-Code: ein ^XA mit nachfolgendem ^XZ. Die Dateiendung ist egal.
+function LooksLikeZpl(const s: string): Boolean;
+var p: Integer;
+begin
+  p:=Pos('^XA',s);
+  if p=0 then p:=Pos('^xa',s);
+  Result:=(p>0) and ((Pos('^XZ',s,p)>0) or (Pos('^xz',s,p)>0));
+end;
+
+// Erste Angabe "<cmd><zahl>" im ZPL-Code, z. B. ^PW812 -> 812
+function FindZplNumber(const zpl, cmd: string; out Value: Integer): Boolean;
+var p, q: Integer;
+begin
+  Result:=False;
+  Value:=0;
+  p:=Pos(cmd,zpl);
+  if p=0 then p:=Pos(LowerCase(cmd),zpl);
+  if p=0 then exit;
+  q:=p+Length(cmd);
+  while (q<=Length(zpl)) and (zpl[q]=' ') do inc(q);
+  p:=q;
+  while (q<=Length(zpl)) and (zpl[q] in ['0'..'9']) do inc(q);
+  Result:=TryStrToInt(Copy(zpl,p,q-p),Value) and (Value>0);
+end;
+
+function TForm1.LabelaryBaseUrl: string;
+begin
+  if settings.engine=ENGINE_ONPREMISE then
+    Result:=Trim(settings.engineurl)
+  else
+    Result:=LABELARY_PUBLIC_URL;
+  if (Result<>'') and (Result[Length(Result)]<>'/') then
+    Result:=Result+'/';
+end;
+
+// Etikettengroesse in Zoll: aus ^PW (Breite) / ^LL (Laenge) des Jobs, falls
+// vorhanden und eingeschaltet, sonst aus den Einstellungen.
+procedure TForm1.LabelSizeInches(out W, H: Double);
+var d: Integer;
+    v: Double;
+begin
+  W:=settings.width;
+  H:=settings.height;
+  if not settings.autosize then exit;
+  if FindZplNumber(zpldata,'^PW',d) then begin
+    v:=Round(d/settings.resolution*100)/100;
+    if v>=0.1 then W:=Min(MAX_LABEL_INCH, v);
+  end;
+  if FindZplNumber(zpldata,'^LL',d) then begin
+    v:=Round(d/settings.resolution*100)/100;
+    if v>=0.1 then H:=Min(MAX_LABEL_INCH, v);
+  end;
+end;
+
+// Datei oeffnen (Menue oder Drag & Drop): wird angezeigt und in den Verlauf
+// aufgenommen, aber nicht als PNG gespeichert oder gedruckt
+procedure TForm1.OpenZplFile(const FileName: string);
+var
+  fs: TFileStream;
+  s: string;
+begin
+  if FBusy then exit;
+  try
+    fs:=TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
+    try
+      if fs.Size>MAX_ZPL_SIZE then begin
+        ShowMessage(Format(rsFileTooLarge,[ExtractFileName(FileName),MAX_ZPL_SIZE div (1024*1024)]));
+        exit;
+      end;
+      SetLength(s, fs.Size);
+      if s<>'' then fs.ReadBuffer(s[1], Length(s));
+    finally
+      fs.Free;
+    end;
+  except
+    on E: Exception do begin
+      ShowMessage(Format(rsOpenFailed,[FileName,E.Message]));
+      exit;
+    end;
+  end;
+  if not LooksLikeZpl(s) then begin
+    ShowMessage(Format(rsNotZpl,[ExtractFileName(FileName)]));
+    exit;
+  end;
+  zpldata:=s;
+  AddToHistory(zpldata);     // auch geoeffnete Dateien kommen in die Filmrolle
+  if not TBLock.Checked then begin
+    MSourceCode.Text:=zpldata;
+    TBLock.Checked:=false;
+  end;
+  GetLabelaryData(False);
+  UpdateLabelNav;
+end;
+
+procedure TForm1.FormDropFiles(Sender: TObject; const FileNames: array of String);
+begin
+  if Length(FileNames)>0 then
+    OpenZplFile(FileNames[0]);
+end;
+
+procedure TForm1.MIOpenClick(Sender: TObject);
+var dlg: TOpenDialog;
+begin
+  dlg:=TOpenDialog.Create(Self);
+  try
+    dlg.Filter:=rsFilterOpen;
+    dlg.FilterIndex:=1;      // "Alle Dateien" - die Endung ist egal, der Inhalt zaehlt
+    dlg.Options:=dlg.Options+[ofFileMustExist];
+    if dlg.Execute then
+      OpenZplFile(dlg.FileName);
+  finally
+    dlg.Free;
+  end;
+end;
+
+procedure TForm1.MISaveAsClick(Sender: TObject);
+var
+  dlg: TSaveDialog;
+  fs: TFileStream;
+begin
+  if zpldata='' then exit;
+  dlg:=TSaveDialog.Create(Self);
+  try
+    dlg.Filter:=rsFilterSave;
+    dlg.DefaultExt:='zpl';
+    dlg.Options:=dlg.Options+[ofOverwritePrompt];
+    if not dlg.Execute then exit;
+    try
+      fs:=TFileStream.Create(dlg.FileName, fmCreate);
+      try
+        fs.WriteBuffer(zpldata[1], Length(zpldata));
+      finally
+        fs.Free;
+      end;
+    except
+      on E: Exception do
+        ShowMessage(Format(rsSaveZplFailed,[dlg.FileName,E.Message]));
+    end;
+  finally
+    dlg.Free;
+  end;
+end;
+
+// Als Bitmap kopieren - das verstehen alle Windows-Programme (Mail, Office, ...)
+procedure TForm1.MICopyImageClick(Sender: TObject);
+var bmp: TBitmap;
+begin
+  if Image1.Picture.Graphic=nil then exit;
+  bmp:=TBitmap.Create;
+  try
+    bmp.Assign(Image1.Picture.Graphic);
+    Clipboard.Assign(bmp);
+  finally
+    bmp.Free;
+  end;
+end;
+
+// Mausposition in Druckpunkten des Etiketts (praktisch zum Pruefen von ^FO)
+procedure TForm1.Image1MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var R: TRect;
+begin
+  if rulerDragKind<>rkNone then exit;   // waehrend des Lineal-Ziehens zeigt das Lineal an
+  if ImageRect(R) and PtInRect(R, Point(X,Y)) then
+    StatusBar1.Panels[2].Text:=Format(rsMousePos,
+      [ScreenToPicture(rkVertical,X,R), ScreenToPicture(rkHorizontal,Y,R)])
+  else
+    StatusBar1.Panels[2].Text:='';
+end;
+
+procedure TForm1.Image1MouseLeave(Sender: TObject);
+begin
+  if rulerDragKind=rkNone then
+    StatusBar1.Panels[2].Text:='';
+end;
+
+// Taskleistenschaltflaeche blinken lassen, wenn ein Job eintrifft, waehrend
+// das Fenster im Hintergrund ist. Hoert auf, sobald es aktiviert wird.
+procedure TForm1.FlashTaskbar;
+{$IFDEF WINDOWS}
+  procedure DoFlash(h: THandle);
+  var fi: TFlashWInfoRec;
+  begin
+    if h=0 then exit;
+    FillChar(fi, SizeOf(fi), 0);
+    fi.cbSize:=SizeOf(fi);
+    fi.hwnd:=h;
+    fi.dwFlags:=FLASHW_ALL or FLASHW_TIMERNOFG;
+    FlashWindowEx(fi);
+  end;
+{$ENDIF}
+begin
+{$IFDEF WINDOWS}
+  if Application.Active then exit;
+  DoFlash(Handle);
+  {$PUSH}{$WARN SYMBOL_PLATFORM OFF}
+  DoFlash(WidgetSet.AppHandle);   // Taskleistenknopf gehoert ggf. dem Anwendungsfenster
+  {$POP}
+{$ENDIF}
 end;
 
 { ---- Ausgabe ---------------------------------------------------------- }
@@ -849,16 +1534,19 @@ function TForm1.FetchLabelaryPng(Index: Integer; PngData: TMemoryStream;
 var
   Client: TFPHTTPClient;
   PostData: TMemoryStream;
-  URL, dpi, retry, dumpfile: string;
+  URL, base, dpi, retry, dumpfile: string;
   FmtSet: TFormatSettings;
   attempt, wait: Integer;
+  w, h: Double;
 begin
   Result:=False;
   ErrorMsg:='';
   LabelCount:=1;
   URL:='';
 
-  if not InitSSLInterface then begin
+  base:=LabelaryBaseUrl;
+  // OpenSSL wird nur fuer https gebraucht (ein eigener Server kann auch http sein)
+  if (Pos('https://',LowerCase(base))=1) and not InitSSLInterface then begin
     ErrorMsg:=rsSslMissing;
     exit;
   end;
@@ -873,8 +1561,9 @@ begin
   end;
   FmtSet := DefaultFormatSettings;
   FmtSet.DecimalSeparator := '.';
-  URL:=Format('https://api.labelary.com/v1/printers/%s/labels/%sx%s/%d/',
-              [dpi, FloatToStr(settings.width,FmtSet), FloatToStr(settings.height,FmtSet), Index]);
+  LabelSizeInches(w, h);
+  URL:=Format('%sprinters/%s/labels/%sx%s/%d/',
+              [base, dpi, FloatToStr(w,FmtSet), FloatToStr(h,FmtSet), Index]);
 
   Client := TFPHTTPClient.Create(nil);
   PostData := TMemoryStream.Create;
@@ -886,6 +1575,9 @@ begin
     Client.RequestBody:=PostData;
     Client.AddHeader('Accept','image/png');
     Client.AddHeader('X-Rotation',IntToStr(settings.rotation));
+    // Ehrlicher User-Agent statt des fpweb-Standards: zeigt Labelary, welches
+    // Programm anfragt (Name, Version, Projektseite) - keine persoenlichen Daten.
+    Client.AddHeader('User-Agent',FUserAgent);
 
     // Beim Abruf aller Etiketten eines Jobs kann Labelarys Ratenlimit
     // greifen (HTTP 429) - dann kurz warten und erneut versuchen.
@@ -1011,14 +1703,41 @@ begin
   Result:=True;
 end;
 
+// Leiste ueber der Statusbar: links Etiketten des Jobs, rechts die Filmrolle.
+// Sichtbar ist nur, was es auch zu blaettern gibt.
 procedure TForm1.UpdateLabelNav;
-var n: Integer;
+var
+  n, h: Integer;
+  showLabels, showJobs: Boolean;
 begin
   n:=Length(FLabels);
-  PanelNav.Visible:=n>1;
+  h:=0;
+  if FHistory<>nil then h:=FHistory.Count;
+  showLabels:=n>1;
+  showJobs:=(h>1) or ((h=1) and (FHistIndex<0));
+
+  BLabelPrev.Visible:=showLabels;
+  LLabelPos.Visible:=showLabels;
+  BLabelNext.Visible:=showLabels;
   LLabelPos.Caption:=Format(rsLabelPos,[FLabelIndex+1,n]);
   BLabelPrev.Enabled:=FLabelIndex>0;
   BLabelNext.Enabled:=FLabelIndex<n-1;
+
+  BJobPrev.Visible:=showJobs;
+  LJobPos.Visible:=showJobs;
+  BJobNext.Visible:=showJobs;
+  if (FHistIndex>=0) and (FHistIndex<h) then
+    LJobPos.Caption:=Format(rsJobPos,[DateTimeToStr(HistoryTime(FHistory[FHistIndex])),FHistIndex+1,h])
+  else
+    LJobPos.Caption:=Format(rsHistoryCount,[h]);
+  BJobPrev.Enabled:=(h>0) and (FHistIndex<>0);
+  BJobNext.Enabled:=(FHistIndex>=0) and (FHistIndex<h-1);
+  MIClearHistory.Enabled:=h>0;
+  MIHistory.Enabled:=h>0;
+  MISaveAs.Enabled:=zpldata<>'';
+  MICopyImage.Enabled:=Image1.Picture.Graphic<>nil;
+
+  PanelNav.Visible:=showLabels or showJobs;
 end;
 
 // Blaettern: zeigt nur an - kein erneutes Speichern/Drucken, kein Jobzaehler
@@ -1078,10 +1797,10 @@ begin
       exit;
     end;
     if not DisplayLabel(idx) then exit;
-
+    // Nur neue Jobs zaehlen - Rotation, Einstellungen oder Verlauf nicht
+    if not AOutput then exit;
     inc(jobCnt);
     StatusBar1.Panels[0].Text:=Format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
-    if not AOutput then exit;
 
     // Fuer Speichern/Bilddruck die restlichen Etiketten nachladen.
     // Schlaegt eines fehl, wird gar nichts ausgegeben (kein halber Job).
@@ -1139,6 +1858,11 @@ begin
         scriptpath:=INI.ReadString('SETTINGS','scriptpath',scriptpath);
         tcpport:=INI.ReadInteger('SETTINGS','tcpport',tcpport);
         bindadr:=INI.ReadString('SETTINGS','bindadr',bindadr);
+        history:=INI.ReadBool('SETTINGS','history',history);
+        historydays:=INI.ReadInteger('SETTINGS','historydays',historydays);
+        autosize:=INI.ReadBool('SETTINGS','autosize',autosize);
+        engine:=INI.ReadInteger('SETTINGS','engine',engine);
+        engineurl:=INI.ReadString('SETTINGS','engineurl',engineurl);
       end;
     finally
       INI.Free;
@@ -1160,6 +1884,10 @@ begin
     if not IsValidLabelSize(height) then height:=3.0;
     if not IsValidPort(tcpport) then tcpport:=9100;
     if not IsValidIPv4(bindadr) then bindadr:='0.0.0.0';
+    if not IsValidHistoryDays(historydays) then historydays:=7;
+    // Eigener Server nur mit gueltiger URL, sonst oeffentlicher Dienst
+    if (engine<>ENGINE_ONPREMISE) or not IsValidEngineUrl(engineurl) then
+      engine:=ENGINE_LABELARY;
   end;
 end;
 
@@ -1185,6 +1913,11 @@ begin
         INI.WriteString('SETTINGS','scriptpath',scriptpath);
         INI.WriteInteger('SETTINGS','tcpport',tcpport);
         INI.WriteString('SETTINGS','bindadr',bindadr);
+        INI.WriteBool('SETTINGS','history',history);
+        INI.WriteInteger('SETTINGS','historydays',historydays);
+        INI.WriteBool('SETTINGS','autosize',autosize);
+        INI.WriteInteger('SETTINGS','engine',engine);
+        INI.WriteString('SETTINGS','engineurl',engineurl);
       end;
     finally
       INI.Free;
@@ -1212,6 +1945,11 @@ begin
     scriptpath:='';
     tcpport:=9100;
     bindadr:='0.0.0.0';
+    history:=true;
+    historydays:=7;
+    autosize:=true;
+    engine:=ENGINE_LABELARY;
+    engineurl:='';
   end;
 end;
 

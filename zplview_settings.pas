@@ -16,6 +16,12 @@ resourcestring
   rsInvalidPort    = 'Der TCP-Port muss eine Zahl zwischen 1 und 65535 sein.';
   rsInvalidBindAdr = 'Die Bind-Adresse muss eine IPv4-Adresse sein (z. B. 0.0.0.0 für alle Netzwerkkarten).';
   rsInvalidChoice  = 'Bitte Auflösung und Rotation auswählen.';
+  rsInvalidHistoryDays = 'Die Aufbewahrungsdauer muss zwischen 1 und 3650 Tagen liegen.';
+  rsInvalidEngineUrl = 'Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/).';
+
+const
+  ENGINE_LABELARY  = 0;   // oeffentlicher Dienst api.labelary.com
+  ENGINE_ONPREMISE = 1;   // eigener Labelary-Server (URL in den Einstellungen)
 
 type
   ZViewSettings = record
@@ -32,6 +38,11 @@ type
     tcpport:integer;
     bindadr:string;
     saverawdata:boolean;
+    history:boolean;        // empfangene Jobs fuer die "Filmrolle" speichern
+    historydays:integer;    // Aufbewahrungsdauer in Tagen
+    autosize:boolean;       // Etikettengroesse aus ^PW/^LL des Jobs uebernehmen
+    engine:integer;         // ENGINE_LABELARY / ENGINE_ONPREMISE
+    engineurl:string;       // Basis-URL des eigenen Labelary-Servers
   end;
 
   { TFormSettings }
@@ -40,6 +51,8 @@ type
     BitBtn1: TBitBtn;
     BitBtn2: TBitBtn;
     Button1: TButton;
+    ChbAutoSize: TCheckBox;
+    ChbHistory: TCheckBox;
     ChbSave: TCheckBox;
     ChbPrint: TCheckBox;
     ChbRaw: TCheckBox;
@@ -54,6 +67,7 @@ type
     EdtPath: TEdit;
     EdtHeight: TEdit;
     EdtBind: TEdit;
+    EdtHistDays: TEdit;
     EdtWidth: TEdit;
     Label1: TLabel;
     Label2: TLabel;
@@ -62,8 +76,10 @@ type
     Label5: TLabel;
     Label6: TLabel;
     Label7: TLabel;
+    Label8: TLabel;
     RGEngine: TRadioGroup;
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure RGEngineClick(Sender: TObject);
   private
     function ValidateInput: Boolean;
   public
@@ -76,6 +92,8 @@ function IsValidRotation(v: Integer): Boolean;
 function IsValidLabelSize(v: Double): Boolean;
 function IsValidPort(v: Integer): Boolean;
 function IsValidIPv4(const s: string): Boolean;
+function IsValidHistoryDays(v: Integer): Boolean;
+function IsValidEngineUrl(const s: string): Boolean;
 function TryParseFloat(const s: string; out v: Double): Boolean;
 
 var
@@ -119,6 +137,19 @@ begin
       exit(False);
 end;
 
+function IsValidHistoryDays(v: Integer): Boolean;
+begin
+  Result:=(v>=1) and (v<=3650);
+end;
+
+function IsValidEngineUrl(const s: string): Boolean;
+var l: string;
+begin
+  l:=LowerCase(Trim(s));
+  Result:=((Pos('http://',l)=1) and (Length(l)>7)) or
+          ((Pos('https://',l)=1) and (Length(l)>8));
+end;
+
 // Akzeptiert sowohl Komma als auch Punkt als Dezimaltrenner
 function TryParseFloat(const s: string; out v: Double): Boolean;
 var fs: TFormatSettings;
@@ -157,13 +188,28 @@ begin
     EdtScript.Text:=scriptpath;
     EdtPort.Text:=IntToStr(tcpport);
     EdtBind.Text:=bindadr;
+    ChbHistory.Checked:=history;
+    EdtHistDays.Text:=IntToStr(historydays);
+    ChbAutoSize.Checked:=autosize;
+    if engine=ENGINE_ONPREMISE then
+      RGEngine.ItemIndex:=ENGINE_ONPREMISE
+    else
+      RGEngine.ItemIndex:=ENGINE_LABELARY;
+    Edit1.Text:=engineurl;
   end;
+  RGEngineClick(nil);
+end;
+
+// Das URL-Feld ist nur fuer den eigenen Server relevant
+procedure TFormSettings.RGEngineClick(Sender: TObject);
+begin
+  Edit1.Enabled:=RGEngine.ItemIndex=ENGINE_ONPREMISE;
 end;
 
 function TFormSettings.ValidateInput: Boolean;
 var
   w, h: Double;
-  port: Integer;
+  port, days: Integer;
 begin
   Result:=False;
   if (ComRes.ItemIndex<0) or (ComRotate.ItemIndex<0) then begin
@@ -184,6 +230,16 @@ begin
   if not IsValidIPv4(Trim(EdtBind.Text)) then begin
     ShowMessage(rsInvalidBindAdr);
     EdtBind.SetFocus;
+    exit;
+  end;
+  if not (TryStrToInt(Trim(EdtHistDays.Text), days) and IsValidHistoryDays(days)) then begin
+    ShowMessage(rsInvalidHistoryDays);
+    EdtHistDays.SetFocus;
+    exit;
+  end;
+  if (RGEngine.ItemIndex=ENGINE_ONPREMISE) and not IsValidEngineUrl(Edit1.Text) then begin
+    ShowMessage(rsInvalidEngineUrl);
+    Edit1.SetFocus;
     exit;
   end;
   Result:=True;
@@ -215,6 +271,14 @@ begin
     scriptpath:=EdtScript.Text;
     tcpport:=StrToIntDef(Trim(EdtPort.Text), tcpport);
     bindadr:=Trim(EdtBind.Text);
+    history:=ChbHistory.Checked;
+    historydays:=StrToIntDef(Trim(EdtHistDays.Text), historydays);
+    autosize:=ChbAutoSize.Checked;
+    if RGEngine.ItemIndex=ENGINE_ONPREMISE then
+      engine:=ENGINE_ONPREMISE
+    else
+      engine:=ENGINE_LABELARY;
+    engineurl:=Trim(Edit1.Text);
   end;
 end;
 
