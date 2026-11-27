@@ -188,10 +188,16 @@ begin
   end;
 end;
 
+// Portabler Modus (Idee: Fork khcloud-net/zpl-viewer): liegt eine INI mit
+// dem Namen der EXE neben dieser, wird sie benutzt - z. B. fuer den Betrieb
+// vom USB-Stick oder Netzlaufwerk. Sonst wie bisher im Benutzerprofil.
 function  TForm1.IniFileName():string;
-var i:string;
+var i, portable:string;
 begin
   i:=ChangeFileExt(ExtractFileName(Application.ExeName),'.ini');
+  portable:=ExtractFilePath(Application.ExeName)+i;
+  if FileExists(portable) then
+    exit(portable);
   if GetEnvironmentVariable('APPDATA')<>'' then
     IniFileName:=GetEnvironmentVariable('APPDATA')+'\'+i
   else if GetEnvironmentVariable('HOME')<>'' then

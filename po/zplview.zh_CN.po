@@ -1,0 +1,268 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Language-Team: Chinese (Simplified)\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_CN\n"
+
+#: tform1.caption
+msgid "ZPL-View"
+msgstr ""
+
+#: tform1.statusbar1.panels[1].text
+msgid "0"
+msgstr ""
+
+#: tform1.brendermanual.caption
+msgid "Render"
+msgstr "渲染"
+
+#: tform1.panel2.hint
+msgid "ZPL-Code ein-/ausblenden"
+msgstr "显示/隐藏 ZPL 代码"
+
+#: tform1.tblock.hint
+msgid "Prevent your ZPL code from being overwritten"
+msgstr "防止 ZPL 代码被新任务覆盖"
+
+#: tform1.tblock.caption
+msgid "Locked"
+msgstr "锁定"
+
+#: tform1.blabelprev.hint
+msgid "Vorheriges Etikett (Pfeil links)"
+msgstr "上一个标签（左方向键）"
+
+#: tform1.blabelprev.caption
+msgid "<"
+msgstr ""
+
+#: tform1.llabelpos.caption
+msgid "Etikett 1/1"
+msgstr "标签 1/1"
+
+#: tform1.blabelnext.hint
+msgid "Nächstes Etikett (Pfeil rechts)"
+msgstr "下一个标签（右方向键）"
+
+#: tform1.blabelnext.caption
+msgid ">"
+msgstr ""
+
+#: tform1.menuitem1.caption
+msgid "Datei"
+msgstr "文件"
+
+#: tform1.menuitem2.caption
+msgctxt "tform1.menuitem2.caption"
+msgid "Einstellungen"
+msgstr "设置"
+
+#: tform1.menuitem3.caption
+msgid "Ende"
+msgstr "退出"
+
+#: tformsettings.caption
+msgctxt "tformsettings.caption"
+msgid "Einstellungen"
+msgstr "设置"
+
+#: tformsettings.edtwidth.text
+msgid "EdtWidth"
+msgstr ""
+
+#: tformsettings.edtheight.text
+msgid "EdtHeight"
+msgstr ""
+
+#: tformsettings.label1.caption
+msgid "Auflösung DPI"
+msgstr "分辨率 DPI"
+
+#: tformsettings.label2.caption
+msgid "Rotation"
+msgstr "旋转"
+
+#: tformsettings.label3.caption
+msgid "Breite Inch"
+msgstr "宽度(英寸)"
+
+#: tformsettings.label4.caption
+msgid "Höhe Inch"
+msgstr "高度(英寸)"
+
+#: tformsettings.chbsave.caption
+msgid "PNG speichern"
+msgstr "保存为PNG"
+
+#: tformsettings.edtpath.text
+msgid "EdtPath"
+msgstr ""
+
+#: tformsettings.chbprint.caption
+msgid "Drucken"
+msgstr "打印"
+
+#: tformsettings.chbraw.caption
+msgid "Raw Printer"
+msgstr "原始数据打印 (Raw)"
+
+#: tformsettings.chbscript.caption
+msgid "Skript ausführen"
+msgstr "运行脚本"
+
+#: tformsettings.edtscript.text
+msgid "EdtScript"
+msgstr ""
+
+#: tformsettings.button1.caption
+msgid "..."
+msgstr ""
+
+#: tformsettings.edtport.text
+msgid "9100"
+msgstr ""
+
+#: tformsettings.label5.caption
+msgid "TCP Port"
+msgstr "监听端口"
+
+#: tformsettings.edtbind.text
+msgid "0.0.0.0"
+msgstr ""
+
+#: tformsettings.label6.caption
+msgid "Bind Adresse"
+msgstr "监听地址"
+
+#: tformsettings.chbsaveraw.hint
+msgid "Save raw ZPL to current dir"
+msgstr "保存原始 ZPL 数据"
+
+#: tformsettings.chbsaveraw.caption
+msgid "Rohdaten speichern"
+msgstr "保存原始数据"
+
+#: tformsettings.rgengine.caption
+msgid "Render Engine"
+msgstr "渲染引擎"
+
+#: tformsettings.edit1.hint
+msgid "Rendering engine service URL or local printer's address"
+msgstr "渲染服务的 URL 或本地打印机地址"
+
+#: tformsettings.label7.caption
+msgid "ZPL Viewer 0.9"
+msgstr ""
+
+#: zplview_main.rssslmissing
+msgid "OpenSSL konnte nicht geladen werden.\nlibssl-1_1.dll und libcrypto-1_1.dll müssen im Programmverzeichnis liegen."
+msgstr "OpenSSL 无法加载。\nlibssl-1_1.dll 和 libcrypto-1_1.dll 必须位于程序目录中。"
+
+#: zplview_main.rslabelaryhttperror
+msgid "Labelary Error (HTTP %d):\n%s"
+msgstr "Labelary 错误 (HTTP %d)：\n%s"
+
+#: zplview_main.rsnomessage
+msgid "(keine Meldung) %s"
+msgstr "（无消息）%s"
+
+#: zplview_main.rsretryafter
+msgid "Wiederholung frühestens in %s Sekunden möglich."
+msgstr "请至少等待 %s 秒后重试。"
+
+#: zplview_main.rsincompletepng
+msgid "Labelary meldet HTTP 200, lieferte aber kein vollständiges PNG.\nEmpfangen: %d Bytes."
+msgstr "Labelary 返回 HTTP 200，但未提供完整的 PNG。\n已接收：%d 字节。"
+
+#: zplview_main.rsresponsestart
+msgid "Anfang der Antwort:"
+msgstr "响应开头："
+
+#: zplview_main.rsrawdatafile
+msgid "Rohdaten: %s"
+msgstr "原始数据：%s"
+
+#: zplview_main.rspngdecodefailed
+msgid "PNG konnte nicht dekodiert werden (%s: %s).\nEmpfangen: %d Bytes."
+msgstr "PNG 无法解码 (%s: %s)。\n已接收：%d 字节。"
+
+#: zplview_main.rsconnectfailed
+msgid "Verbindung zu Labelary fehlgeschlagen:\n%s: %s\n\nURL: %s"
+msgstr "连接 Labelary 失败：\n%s: %s\n\nURL: %s"
+
+#: zplview_main.rsprinterinvalid
+msgid "Eingestellter Drucker ungültig"
+msgstr "配置的打印机无效"
+
+#: zplview_main.rsnothingtoprint
+msgid "Es gibt nichts zu drucken!"
+msgstr "没有可打印内容！"
+
+#: zplview_main.rsprintfailed
+msgid "Drucken fehlgeschlagen:\n%s"
+msgstr "打印失败：\n%s"
+
+#: zplview_main.rssavepngfailed
+msgid "PNG konnte nicht gespeichert werden:\n%s\n%s"
+msgstr "无法保存 PNG：\n%s\n%s"
+
+#: zplview_main.rssaverawfailed
+msgid "Rohdaten konnten nicht gespeichert werden:\n%s\n%s"
+msgstr "无法保存原始数据：\n%s\n%s"
+
+#: zplview_main.rsserverstartfailed
+msgid "Der Empfang auf %s:%d konnte nicht gestartet werden:\n%s\n\nIst der Port bereits belegt (z. B. durch eine zweite Instanz)?"
+msgstr "无法在 %s:%d 上开始接收：\n%s\n\n该端口是否已被占用（例如另一个正在运行的实例）？"
+
+#: zplview_main.rsserveroff
+msgid "Port %d: aus"
+msgstr "端口 %d：关闭"
+
+#: zplview_main.rsjobtoolarge
+msgid "Empfangener Job ist größer als %d MB und wurde verworfen."
+msgstr "接收到的任务大于 %d MB，已被丢弃。"
+
+#: zplview_main.rstexttoolarge
+msgid "Der ZPL-Code ist größer als %d MB."
+msgstr "ZPL 代码大于 %d MB。"
+
+#: zplview_main.rslabelpos
+msgid "Etikett %d/%d"
+msgstr "标签 %d/%d"
+
+#: zplview_main.rslabelloading
+msgid "Lade Etikett %d/%d ..."
+msgstr "正在加载标签 %d/%d ..."
+
+#: zplview_main.rslabelfailed
+msgid "Etikett %d/%d konnte nicht geladen werden.\n\n%s"
+msgstr "无法加载标签 %d/%d。\n\n%s"
+
+#: zplview_main.rsoutputaborted
+msgid "Speichern/Drucken wurde abgebrochen."
+msgstr "已取消保存/打印。"
+
+#: zplview_main.rssavesettingsfailed
+msgid "Einstellungen konnten nicht gespeichert werden:\n%s\n%s"
+msgstr "无法保存设置：\n%s\n%s"
+
+#: zplview_settings.rsinvalidsize
+msgid "Breite und Höhe müssen Zahlen größer 0 und höchstens %s Zoll sein."
+msgstr "宽度和高度必须是大于 0 且不超过 %s 英寸的数字。"
+
+#: zplview_settings.rsinvalidport
+msgid "Der TCP-Port muss eine Zahl zwischen 1 und 65535 sein."
+msgstr "TCP 端口必须是 1 到 65535 之间的数字。"
+
+#: zplview_settings.rsinvalidbindadr
+msgid "Die Bind-Adresse muss eine IPv4-Adresse sein (z. B. 0.0.0.0 für alle Netzwerkkarten)."
+msgstr "监听地址必须是 IPv4 地址（例如 0.0.0.0 表示所有网卡）。"
+
+#: zplview_settings.rsinvalidchoice
+msgid "Bitte Auflösung und Rotation auswählen."
+msgstr "请选择分辨率和旋转角度。"

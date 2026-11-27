@@ -265,7 +265,7 @@ object FormSettings: TFormSettings
     Height = 15
     Top = 352
     Width = 76
-    Caption = 'ZPL Viewer 0.8'
+    Caption = 'ZPL Viewer 0.9'
     ParentColor = False
   end
 end

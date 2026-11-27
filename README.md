@@ -18,7 +18,8 @@ Rendering is done by the [labelary.com](https://labelary.com) REST API, which is
 - Optionally saves every label of a job as PNG and/or the raw job data to a folder
 - Optionally forwards every job to a real printer, either as raw ZPL or as 1:1 scaled images (one page per label)
 - Clear error messages for network problems and Labelary errors
-- User interface in German, English and French
+- User interface in German and Simplified Chinese (chosen automatically from the Windows language, or with `--lang zh_CN`). English and French translations are still incomplete, contributions to `po/*.po` are welcome.
+- Portable mode for USB sticks or network drives
 
 ## Installation
 Download `ZPLViewerInstaller.exe` from the [latest release](https://github.com/1linux/zpl-viewer/releases) and run it. The installer
@@ -48,7 +49,7 @@ Use `127.0.0.1` rather than `localhost`: on systems with Docker or WSL, `localho
 | Hide or show rulers | click the green square |
 | Remove all rulers | right-click the green square |
 
-Settings are stored in `%APPDATA%\zplview.ini`.
+Settings are stored in `%APPDATA%\zplview.ini`. **Portable mode:** if a file `zplview.ini` exists next to `zplview.exe`, that file is used instead. To start, simply create an empty `zplview.ini` in the program folder (the folder must be writable).
 
 Saved PNGs are named after the time of the job (`<unix time>.png`, or `<unix time>_1.png`, `_2.png`, ... for several labels).
 
@@ -58,6 +59,11 @@ Limitations: each label is a separate request to Labelary, so saving or printing
 - [Lazarus](https://www.lazarus-ide.org) 2.2 with Free Pascal 3.2, target Win32 (i386)
 - Open `zplview.lpi` in Lazarus and build, or run `lazbuild zplview.lpi`
 - Installer: [NSIS](https://nsis.sourceforge.io) 3 with the SimpleFC plugin, then `makensis setup.nsi`
+
+## Thanks
+Ideas from forks of this project:
+- [goyanx](https://github.com/goyanx/zpl-viewer): navigation through jobs with several labels
+- [khcloud-net](https://github.com/khcloud-net/zpl-viewer): Chinese user interface (basis of the Chinese translation) and the idea of keeping the settings next to the program (portable mode)
 
 ## License
 GNU General Public License v2, see [LICENSE](LICENSE).

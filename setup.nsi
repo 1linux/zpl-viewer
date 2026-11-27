@@ -4,7 +4,7 @@ Unicode true
 
 ; HM NIS Edit Wizard helper defines
 !define PRODUCT_NAME "ZPL-Viewer"
-!define PRODUCT_VERSION "0.8"
+!define PRODUCT_VERSION "0.9"
 !define PRODUCT_PUBLISHER "Helmut Gruber"
 !define PRODUCT_WEB_SITE "https://github.com/1linux/zpl-viewer"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\zplview.exe"
