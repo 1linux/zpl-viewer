@@ -83,6 +83,26 @@ type
     Pos : Integer;   // in Bildpunkten des Etiketts, unabhaengig von der Zoomstufe
   end;
 
+  { Rote Fehler-Sprechblase im Bildbereich statt modalem Dialog: blockiert
+    nichts, verschwindet nach 10 s (nicht solange die Maus darauf steht),
+    per Klick oder mit Esc. }
+  TErrorBubble = class(TCustomControl)
+  private
+    FTimer: TTimer;
+    FText : string;
+    FArea : TRect;
+    procedure TimerTick(Sender: TObject);
+    procedure Layout;
+  protected
+    procedure Paint; override;
+    procedure Click; override;
+  public
+    constructor Create(AOwner: TComponent); override;
+    procedure ShowError(const AText: string; const AArea: TRect);
+    procedure Reposition(const AArea: TRect);
+    procedure Dismiss;
+  end;
+
   { TForm1 }
 
   TForm1 = class(TForm)
@@ -169,6 +189,9 @@ type
     FUserAgent: string;        // User-Agent fuer Labelary-Anfragen
     FStayOnTop: Boolean;       // Fenster "angepinnt" (immer im Vordergrund)
     FPendingFiles: TStringList; // per Aufruf uebergebene Dateien, warten aufs Laden
+    FErrorBubble: TErrorBubble;
+    procedure ShowError(const Msg: string);
+    procedure Image1Resize(Sender: TObject);
     procedure ApplyStayOnTop;
     procedure OpenStartupFile(Data: PtrInt);
     procedure IpcFileReceived(const FileName: string);
@@ -240,6 +263,120 @@ const
 function FlashWindowEx(var pfwi: TFlashWInfoRec): LongBool; stdcall;
   external 'user32' name 'FlashWindowEx';
 {$ENDIF}
+
+{ ---- TErrorBubble ---------------------------------------------------------- }
+
+const
+  BUBBLE_BG      = $002828C8;   // RGB(200,40,40)
+  BUBBLE_BORDER  = $00141496;   // RGB(150,20,20)
+  BUBBLE_TIMEOUT = 10000;       // ms bis zum Ausblenden
+  BUBBLE_MAXW    = 560;         // Hoechstbreite (96 dpi)
+  BUBBLE_PAD     = 10;          // Innenabstand (96 dpi)
+  BUBBLE_MARGIN  = 12;          // Abstand zum Rand des Bildbereichs (96 dpi)
+  BUBBLE_CLOSE   = '×';
+
+constructor TErrorBubble.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  Visible:=False;
+  Cursor:=crHandPoint;
+  Font.Color:=clWhite;
+  Font.Size:=10;
+  FTimer:=TTimer.Create(Self);
+  FTimer.Enabled:=False;
+  FTimer.OnTimer:=@TimerTick;
+end;
+
+// Groesse aus dem umbrochenen Text, unten mittig im Bildbereich
+procedure TErrorBubble.Layout;
+var
+  pad, margin, closeW, W, H, areaW, areaH: Integer;
+  R: TRect;
+begin
+  pad:=Scale96ToForm(BUBBLE_PAD);
+  margin:=Scale96ToForm(BUBBLE_MARGIN);
+  areaW:=FArea.Right-FArea.Left;
+  areaH:=FArea.Bottom-FArea.Top;
+  Canvas.Font:=Font;
+  closeW:=Canvas.TextWidth(BUBBLE_CLOSE)+pad;
+  W:=Min(Scale96ToForm(BUBBLE_MAXW), areaW-2*margin);
+  if W<Scale96ToForm(150) then W:=Max(areaW, Scale96ToForm(150));
+  R:=Rect(0, 0, W-2*pad-closeW, 0);
+  DrawText(Canvas.Handle, PChar(FText), Length(FText), R,
+           DT_CALCRECT or DT_WORDBREAK or DT_NOPREFIX);
+  H:=R.Bottom+2*pad;
+  if H>areaH-2*margin then H:=Max(areaH-2*margin, 2*pad+Canvas.TextHeight('X'));
+  SetBounds(FArea.Left+(areaW-W) div 2, FArea.Bottom-margin-H, W, H);
+end;
+
+procedure TErrorBubble.Paint;
+var
+  pad, radius, closeW: Integer;
+  R: TRect;
+begin
+  pad:=Scale96ToForm(BUBBLE_PAD);
+  radius:=Scale96ToForm(12);
+  // Ecken ausserhalb der Rundung in Hintergrundfarbe
+  Canvas.Brush.Style:=bsSolid;
+  if Parent<>nil then Canvas.Brush.Color:=Parent.GetColorResolvingParent
+                 else Canvas.Brush.Color:=clBtnFace;
+  Canvas.FillRect(0, 0, Width, Height);
+  Canvas.Brush.Color:=BUBBLE_BG;
+  Canvas.Pen.Color:=BUBBLE_BORDER;
+  Canvas.RoundRect(0, 0, Width, Height, radius, radius);
+
+  Canvas.Font:=Font;
+  Canvas.Brush.Style:=bsClear;
+  closeW:=Canvas.TextWidth(BUBBLE_CLOSE);
+  Canvas.TextOut(Width-pad-closeW, pad, BUBBLE_CLOSE);
+  R:=Rect(pad, pad, Width-2*pad-closeW, Height-pad);
+  DrawText(Canvas.Handle, PChar(FText), Length(FText), R,
+           DT_WORDBREAK or DT_NOPREFIX or DT_END_ELLIPSIS);
+end;
+
+procedure TErrorBubble.ShowError(const AText: string; const AArea: TRect);
+begin
+  FText:=AText;
+  FArea:=AArea;
+  Layout;
+  Visible:=True;
+  BringToFront;
+  Invalidate;
+  FTimer.Enabled:=False;
+  FTimer.Interval:=BUBBLE_TIMEOUT;
+  FTimer.Enabled:=True;
+end;
+
+procedure TErrorBubble.Reposition(const AArea: TRect);
+begin
+  FArea:=AArea;
+  if Visible then begin
+    Layout;
+    Invalidate;
+  end;
+end;
+
+procedure TErrorBubble.Dismiss;
+begin
+  FTimer.Enabled:=False;
+  Visible:=False;
+end;
+
+procedure TErrorBubble.Click;
+begin
+  inherited Click;
+  Dismiss;
+end;
+
+procedure TErrorBubble.TimerTick(Sender: TObject);
+begin
+  // Wer gerade liest (Maus auf der Blase), wird nicht unterbrochen
+  if Visible and PtInRect(Rect(0,0,Width,Height), ScreenToClient(Mouse.CursorPos)) then begin
+    FTimer.Interval:=1000;
+    exit;
+  end;
+  Dismiss;
+end;
 
 type
   { Kleines Suchfenster fuer den Verlauf: Suchfeld + Liste, neueste oben.
@@ -545,6 +682,9 @@ begin
   FBusy:=False;
   FHistory:=TStringList.Create;
   FPendingFiles:=TStringList.Create;
+  FErrorBubble:=TErrorBubble.Create(Self);
+  FErrorBubble.Parent:=Self;
+  Image1.OnResize:=@Image1Resize;
   FHistIndex:=-1;
   FUserAgent:=BuildUserAgent;
 
@@ -594,6 +734,12 @@ end;
 procedure TForm1.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var hasLabels: Boolean;
 begin
+  // Esc schliesst die Fehler-Sprechblase
+  if (Key=VK_ESCAPE) and (Shift=[]) and FErrorBubble.Visible then begin
+    FErrorBubble.Dismiss;
+    Key:=0;
+    exit;
+  end;
   if (ActiveControl is TCustomEdit) and FCodeOpen then exit;
   // Strg+C: Etikettenbild in die Zwischenablage (im Editor bleibt Strg+C Text kopieren)
   if (Shift=[ssCtrl]) and (Key=VK_C) then begin
@@ -947,6 +1093,17 @@ end;
 procedure TForm1.FormResize(Sender: TObject);
 begin
   AdjustCodePanel;
+end;
+
+procedure TForm1.Image1Resize(Sender: TObject);
+begin
+  if FErrorBubble<>nil then FErrorBubble.Reposition(Image1.BoundsRect);
+end;
+
+// Labelary-/Renderfehler nicht modal anzeigen
+procedure TForm1.ShowError(const Msg: string);
+begin
+  FErrorBubble.ShowError(Msg, Image1.BoundsRect);
 end;
 
 procedure TForm1.StatusBar1Click(Sender: TObject);
@@ -1804,7 +1961,7 @@ begin
       errormsg:=Format(rsPngDecodeFailed,[E.ClassName,E.Message,FLabels[Index].Size]);
       if dumpfile<>'' then
         errormsg:=errormsg+LineEnding+LineEnding+Format(rsRawDataFile,[dumpfile]);
-      ShowMessage(errormsg);
+      ShowError(errormsg);
       exit;
     end;
   end;
@@ -1856,6 +2013,7 @@ var errormsg: string;
     ok: Boolean;
 begin
   if FBusy or (Index<0) or (Index>High(FLabels)) or (Index=FLabelIndex) then exit;
+  FErrorBubble.Dismiss;
   FBusy:=True;
   try
     Screen.Cursor:=crHourGlass;
@@ -1867,7 +2025,7 @@ begin
     if ok then
       DisplayLabel(Index)
     else
-      ShowMessage(Format(rsLabelFailed,[Index+1,Length(FLabels),errormsg]));
+      ShowError(Format(rsLabelFailed,[Index+1,Length(FLabels),errormsg]));
   finally
     FBusy:=False;
     if (FPendingFiles<>nil) and (FPendingFiles.Count>0) then
@@ -1884,6 +2042,7 @@ var
   ok: Boolean;
 begin
   if FBusy or (zpldata='') then exit;
+  FErrorBubble.Dismiss;      // alter Fehler gilt nicht mehr
   idx:=0;
   if AKeepIndex then idx:=FLabelIndex;
   FBusy:=True;
@@ -1905,7 +2064,7 @@ begin
       Screen.Cursor:=crDefault;
     end;
     if not ok then begin
-      ShowMessage(errormsg);
+      ShowError(errormsg);
       exit;
     end;
     if not DisplayLabel(idx) then exit;
@@ -1928,7 +2087,7 @@ begin
           if not LoadLabel(i, errormsg) then begin
             Screen.Cursor:=crDefault;
             StatusBar1.Panels[0].Text:=Format('#%d - %s',[jobCnt,DateTimeToStr(Now)]);
-            ShowMessage(Format(rsLabelFailed,[i+1,Length(FLabels),errormsg])+
+            ShowError(Format(rsLabelFailed,[i+1,Length(FLabels),errormsg])+
                         LineEnding+LineEnding+rsOutputAborted);
             exit;
           end;
