@@ -98,6 +98,24 @@ Section -Post
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayVersion" "${PRODUCT_VERSION}"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "URLInfoAbout" "${PRODUCT_WEB_SITE}"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "Publisher" "${PRODUCT_PUBLISHER}"
+
+  ; "Oeffnen mit" fuer .zpl/.prn (z. B. Browser-Downloads) - ohne eine bestehende
+  ; Standardzuordnung zu ueberschreiben. Eine bereits laufende Instanz uebernimmt
+  ; die Datei, es startet kein zweites Fenster.
+  WriteRegStr HKLM "Software\Classes\ZPLViewer.zpl" "" "ZPL-Datei"
+  WriteRegStr HKLM "Software\Classes\ZPLViewer.zpl\DefaultIcon" "" "$INSTDIR\zplview.exe,0"
+  WriteRegStr HKLM "Software\Classes\ZPLViewer.zpl\shell\open\command" "" '"$INSTDIR\zplview.exe" "%1"'
+  WriteRegStr HKLM "Software\Classes\Applications\zplview.exe" "FriendlyAppName" "ZPL-Viewer"
+  WriteRegStr HKLM "Software\Classes\Applications\zplview.exe\shell\open\command" "" '"$INSTDIR\zplview.exe" "%1"'
+  WriteRegStr HKLM "Software\Classes\Applications\zplview.exe\SupportedTypes" ".zpl" ""
+  WriteRegStr HKLM "Software\Classes\Applications\zplview.exe\SupportedTypes" ".prn" ""
+  WriteRegStr HKLM "Software\Classes\.zpl\OpenWithProgids" "ZPLViewer.zpl" ""
+  WriteRegStr HKLM "Software\Classes\.prn\OpenWithProgids" "ZPLViewer.zpl" ""
+  ; .zpl ohne Zuordnung: ZPL-Viewer wird Standard
+  ReadRegStr $0 HKCR ".zpl" ""
+  StrCmp $0 "" 0 +2
+    WriteRegStr HKLM "Software\Classes\.zpl" "" "ZPLViewer.zpl"
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 
 
@@ -115,6 +133,15 @@ FunctionEnd
 Section Uninstall
   SimpleFC::RemoveApplication "$INSTDIR\zplview.exe"
   SimpleFC::RemovePort 9100 6   ; Regel aelterer Versionen
+  ; Dateizuordnung wieder entfernen
+  ReadRegStr $0 HKLM "Software\Classes\.zpl" ""
+  StrCmp $0 "ZPLViewer.zpl" 0 +2
+    DeleteRegValue HKLM "Software\Classes\.zpl" ""
+  DeleteRegValue HKLM "Software\Classes\.zpl\OpenWithProgids" "ZPLViewer.zpl"
+  DeleteRegValue HKLM "Software\Classes\.prn\OpenWithProgids" "ZPLViewer.zpl"
+  DeleteRegKey HKLM "Software\Classes\ZPLViewer.zpl"
+  DeleteRegKey HKLM "Software\Classes\Applications\zplview.exe"
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   RMDir /r "$INSTDIR\languages"
   Delete "$INSTDIR\uninst.exe"
   Delete "$INSTDIR\zplview.exe"

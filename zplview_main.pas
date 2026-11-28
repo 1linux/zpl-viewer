@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ExtCtrls,
   StdCtrls, ComCtrls, Sockets, ssockets, fphttpclient, openssl, opensslsockets,
-  zplview_settings, dateutils,
+  zplview_settings, zplview_ipc, dateutils,
   INIFiles, Printers, lazlogger, DefaultTranslator, LCLType, LCLIntf, Math,
   Clipbrd, InterfaceBase, LazUTF8, LCLStrConsts, Buttons,
   fileinfo{$IFDEF WINDOWS}, winpeimagereader{$ENDIF};
@@ -168,7 +168,12 @@ type
     FHistIndex: Integer;       // angezeigter Job im Verlauf, -1 = keiner
     FUserAgent: string;        // User-Agent fuer Labelary-Anfragen
     FStayOnTop: Boolean;       // Fenster "angepinnt" (immer im Vordergrund)
+    FPendingFiles: TStringList; // per Aufruf uebergebene Dateien, warten aufs Laden
     procedure ApplyStayOnTop;
+    procedure OpenStartupFile(Data: PtrInt);
+    procedure IpcFileReceived(const FileName: string);
+    procedure IpcActivate;
+    procedure ProcessPendingFiles(Data: PtrInt);
     function  HistoryDir: string;
     function  HistoryTime(const FileName: string): TDateTime;
     procedure LoadHistory;
@@ -177,7 +182,7 @@ type
     procedure GotoJob(Index: Integer);
     function  LabelaryBaseUrl: string;
     procedure LabelSizeInches(out W, H: Double);
-    procedure OpenZplFile(const FileName: string);
+    procedure OpenZplFile(const FileName: string; AForce: Boolean = False);
     procedure FlashTaskbar;
     function  StartServer(const ABindAdr: string; APort: Integer): Boolean;
     procedure StopServer;
@@ -539,6 +544,7 @@ begin
   jobCnt:=0;
   FBusy:=False;
   FHistory:=TStringList.Create;
+  FPendingFiles:=TStringList.Create;
   FHistIndex:=-1;
   FUserAgent:=BuildUserAgent;
 
@@ -563,13 +569,21 @@ begin
 
   StartServer(settings.bindadr, settings.tcpport);
   UpdateStatusInfo;
+
+  StartIpcListener(@IpcFileReceived, @IpcActivate);
+  // Erst nach dem Anzeigen des Fensters laden (Fehlermeldungen, Rendern)
+  if ParamCount>0 then
+    Application.QueueAsyncCall(@OpenStartupFile, 0);
 end;
 
 procedure TForm1.FormDestroy(Sender: TObject);
 begin
+  StopIpcListener;
+  Application.RemoveAsyncCalls(Self);
   StopServer;
   ClearLabels;
   FreeAndNil(FHistory);
+  FreeAndNil(FPendingFiles);
 end;
 
 // Blaettern per Tastatur - aber nicht, solange im ZPL-Editor getippt wird.
@@ -1267,9 +1281,11 @@ begin
   end;
 end;
 
-// Datei oeffnen (Menue oder Drag & Drop): wird angezeigt und in den Verlauf
-// aufgenommen, aber nicht als PNG gespeichert oder gedruckt
-procedure TForm1.OpenZplFile(const FileName: string);
+// Datei oeffnen (Menue, Drag & Drop, Aufruf): wird angezeigt und in den Verlauf
+// aufgenommen, aber nicht als PNG gespeichert oder gedruckt.
+// AForce: auch bei verriegeltem Code-Panel den Editor ersetzen (Datei-Aufruf
+// ist eine ausdrueckliche Benutzeraktion).
+procedure TForm1.OpenZplFile(const FileName: string; AForce: Boolean);
 var
   fs: TFileStream;
   s: string;
@@ -1299,12 +1315,53 @@ begin
   end;
   zpldata:=s;
   AddToHistory(zpldata);     // auch geoeffnete Dateien kommen in die Filmrolle
-  if not TBLock.Checked then begin
+  if AForce or not TBLock.Checked then begin
     MSourceCode.Text:=zpldata;
     TBLock.Checked:=false;
   end;
   GetLabelaryData(False);
   UpdateLabelNav;
+end;
+
+// Beim Start uebergebene Datei, z. B. "Oeffnen mit" oder ein Browser-Download
+procedure TForm1.OpenStartupFile(Data: PtrInt);
+begin
+  FPendingFiles.Add(ParamStrUTF8(1));
+  ProcessPendingFiles(0);
+end;
+
+// Eine weitere Instanz wurde gestartet und hat sich bei dieser gemeldet.
+// Laeuft synchron, solange der Absender noch wartet - nur dann darf das
+// Fenster sicher in den Vordergrund (sonst blinkt nur die Taskleiste).
+procedure TForm1.IpcActivate;
+begin
+  if WindowState=wsMinimized then begin
+    Application.Restore;
+    WindowState:=wsNormal;
+  end;
+  Application.BringToFront;
+  ForceForeground(Handle);
+end;
+
+// Datei aus einer weiteren Instanz ('' = nur Fenster nach vorn holen)
+procedure TForm1.IpcFileReceived(const FileName: string);
+begin
+  if FileName='' then exit;
+  FPendingFiles.Add(FileName);
+  ProcessPendingFiles(0);
+end;
+
+// Uebergebene Dateien der Reihe nach laden. Wird gerade gerendert, kommt der
+// naechste Versuch, sobald FBusy wieder frei ist (siehe GetLabelaryData).
+procedure TForm1.ProcessPendingFiles(Data: PtrInt);
+var fn: string;
+begin
+  if FBusy or (FPendingFiles=nil) or (FPendingFiles.Count=0) then exit;
+  fn:=FPendingFiles[0];
+  FPendingFiles.Delete(0);
+  OpenZplFile(fn, True);
+  if (FPendingFiles.Count>0) and not FBusy then
+    Application.QueueAsyncCall(@ProcessPendingFiles, 0);
 end;
 
 procedure TForm1.FormDropFiles(Sender: TObject; const FileNames: array of String);
@@ -1813,6 +1870,8 @@ begin
       ShowMessage(Format(rsLabelFailed,[Index+1,Length(FLabels),errormsg]));
   finally
     FBusy:=False;
+    if (FPendingFiles<>nil) and (FPendingFiles.Count>0) then
+      Application.QueueAsyncCall(@ProcessPendingFiles, 0);
   end;
 end;
 
@@ -1884,6 +1943,8 @@ begin
     if settings.print then RePrint;
   finally
     FBusy:=False;
+    if (FPendingFiles<>nil) and (FPendingFiles.Count>0) then
+      Application.QueueAsyncCall(@ProcessPendingFiles, 0);
   end;
 end;
 
