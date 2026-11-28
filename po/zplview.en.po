@@ -406,3 +406,11 @@ msgstr "The retention period must be between 1 and 3650 days."
 #: zplview_settings.rsinvalidengineurl
 msgid "Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/)."
 msgstr "For your own Labelary server, please enter a URL starting with http:// or https:// (e.g. http://server:8080/v1/)."
+
+#: zplview_main.rspinoff
+msgid "Fenster immer im Vordergrund halten"
+msgstr "Keep window always on top"
+
+#: zplview_main.rspinon
+msgid "Immer im Vordergrund (aktiv) - klicken zum Lösen"
+msgstr "Always on top (active) - click to release"

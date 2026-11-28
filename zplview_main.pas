@@ -9,7 +9,7 @@ uses
   StdCtrls, ComCtrls, Sockets, ssockets, fphttpclient, openssl, opensslsockets,
   zplview_settings, dateutils,
   INIFiles, Printers, lazlogger, DefaultTranslator, LCLType, LCLIntf, Math,
-  Clipbrd, InterfaceBase, LazUTF8, LCLStrConsts,
+  Clipbrd, InterfaceBase, LazUTF8, LCLStrConsts, Buttons,
   fileinfo{$IFDEF WINDOWS}, winpeimagereader{$ENDIF};
 
 const
@@ -72,6 +72,8 @@ resourcestring
   rsMousePos          = 'X %d  Y %d';
   rsHistoryTitle      = 'Verlauf';
   rsHistorySearchHint = 'Suchen nach Datum, Uhrzeit oder Text ...';
+  rsPinOff            = 'Fenster immer im Vordergrund halten';
+  rsPinOn             = 'Immer im Vordergrund (aktiv) - klicken zum Lösen';
 
 type
   TRulerKind = (rkNone, rkVertical, rkHorizontal);
@@ -108,6 +110,7 @@ type
     Panel1: TPanel;
     Panel2: TPanel;
     PanelNav: TPanel;
+    SBPin: TSpeedButton;
     Shape1: TShape;
     StatusBar1: TStatusBar;
     TBLock: TToggleBox;
@@ -144,6 +147,7 @@ type
       Shift: TShiftState; X, Y: Integer);
     procedure Shape1StartDrag(Sender: TObject; var DragObject: TDragObject);
     procedure StatusBar1Click(Sender: TObject);
+    procedure SBPinClick(Sender: TObject);
   private
     socket : TINetServer;
     zpldata : string;          // zuletzt empfangener/gerenderter ZPL-Code
@@ -163,6 +167,8 @@ type
     FHistory  : TStringList;   // Verlauf: Dateinamen der gespeicherten Jobs, alt -> neu
     FHistIndex: Integer;       // angezeigter Job im Verlauf, -1 = keiner
     FUserAgent: string;        // User-Agent fuer Labelary-Anfragen
+    FStayOnTop: Boolean;       // Fenster "angepinnt" (immer im Vordergrund)
+    procedure ApplyStayOnTop;
     function  HistoryDir: string;
     function  HistoryTime(const FileName: string): TDateTime;
     procedure LoadHistory;
@@ -553,6 +559,7 @@ begin
   LoadHistory;
   PruneHistory;
   UpdateLabelNav;
+  ApplyStayOnTop;
 
   StartServer(settings.bindadr, settings.tcpport);
   UpdateStatusInfo;
@@ -936,6 +943,52 @@ begin
   end;
   UpdateStatusInfo;
   if zpldata<>'' then GetLabelaryData(False, True);
+end;
+
+// Stecknadel: Fenster zwischen normal und "immer im Vordergrund" umschalten.
+// Die Einstellung wird sofort in der INI gemerkt.
+procedure TForm1.SBPinClick(Sender: TObject);
+var INI: TINIFile;
+begin
+  FStayOnTop:=SBPin.Down;
+  ApplyStayOnTop;
+  try
+    INI:=TINIFile.Create(inifile);
+    try
+      INI.WriteBool('WINDOW','stayontop',FStayOnTop);
+    finally
+      INI.Free;
+    end;
+  except
+    on E: Exception do
+      DebugLn('stayontop konnte nicht gespeichert werden: '+E.Message);
+  end;
+end;
+
+// Symbol aus "Segoe MDL2 Assets" (ab Windows 10): E718 = Pin, E840 = Pinned.
+// Fehlt die Schrift, ersatzweise das Emoji U+1F4CC aus "Segoe UI Symbol".
+procedure TForm1.ApplyStayOnTop;
+begin
+  SBPin.Down:=FStayOnTop;
+  if Screen.Fonts.IndexOf('Segoe MDL2 Assets')>=0 then begin
+    SBPin.Font.Name:='Segoe MDL2 Assets';
+    SBPin.Font.Size:=11;
+    if FStayOnTop then SBPin.Caption:=UnicodeToUTF8($E840)
+                  else SBPin.Caption:=UnicodeToUTF8($E718);
+  end else begin
+    SBPin.Font.Name:='Segoe UI Symbol';
+    SBPin.Font.Size:=10;
+    SBPin.Caption:=UnicodeToUTF8($1F4CC);
+  end;
+  if FStayOnTop then begin
+    SBPin.Hint:=rsPinOn;
+    // fsStayOnTop gilt in der LCL nur gegenueber eigenen Fenstern und wird beim
+    // Deaktivieren der Anwendung entfernt - systemweit braucht fsSystemStayOnTop.
+    FormStyle:=fsSystemStayOnTop;
+  end else begin
+    SBPin.Hint:=rsPinOff;
+    FormStyle:=fsNormal;
+  end;
 end;
 
 procedure TForm1.BRenderManualClick(Sender: TObject);
@@ -1864,6 +1917,7 @@ begin
         engine:=INI.ReadInteger('SETTINGS','engine',engine);
         engineurl:=INI.ReadString('SETTINGS','engineurl',engineurl);
       end;
+      FStayOnTop:=INI.ReadBool('WINDOW','stayontop',FStayOnTop);
     finally
       INI.Free;
     end;

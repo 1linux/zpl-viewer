@@ -402,3 +402,11 @@ msgstr "保留天数必须在 1 到 3650 之间。"
 #: zplview_settings.rsinvalidengineurl
 msgid "Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/)."
 msgstr "请为自有 Labelary 服务器输入以 http:// 或 https:// 开头的 URL（例如 http://server:8080/v1/）。"
+
+#: zplview_main.rspinoff
+msgid "Fenster immer im Vordergrund halten"
+msgstr "窗口始终置顶"
+
+#: zplview_main.rspinon
+msgid "Immer im Vordergrund (aktiv) - klicken zum Lösen"
+msgstr "已置顶 - 点击取消"

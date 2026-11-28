@@ -402,3 +402,11 @@ msgstr ""
 #: zplview_settings.rsinvalidengineurl
 msgid "Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/)."
 msgstr ""
+
+#: zplview_main.rspinoff
+msgid "Fenster immer im Vordergrund halten"
+msgstr ""
+
+#: zplview_main.rspinon
+msgid "Immer im Vordergrund (aktiv) - klicken zum Lösen"
+msgstr ""

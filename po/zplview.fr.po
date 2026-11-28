@@ -406,3 +406,11 @@ msgstr "La durée de conservation doit être comprise entre 1 et 3650 jours."
 #: zplview_settings.rsinvalidengineurl
 msgid "Für den eigenen Labelary-Server bitte eine URL eingeben, die mit http:// oder https:// beginnt (z. B. http://server:8080/v1/)."
 msgstr "Pour votre propre serveur Labelary, veuillez saisir une URL commençant par http:// ou https:// (par ex. http://server:8080/v1/)."
+
+#: zplview_main.rspinoff
+msgid "Fenster immer im Vordergrund halten"
+msgstr "Garder la fenêtre toujours au premier plan"
+
+#: zplview_main.rspinon
+msgid "Immer im Vordergrund (aktiv) - klicken zum Lösen"
+msgstr "Toujours au premier plan (actif) - cliquer pour désactiver"
