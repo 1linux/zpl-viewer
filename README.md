@@ -19,18 +19,21 @@ Rendering is done by the [labelary.com](https://labelary.com) REST API, which is
 - Optionally saves every label of a job as PNG and/or the raw job data to a folder
 - Optionally forwards every job to a real printer, either as raw ZPL or as 1:1 scaled images (one page per label)
 - Open ZPL files from disk or by drag & drop (any file extension, the content must be ZPL), save the current ZPL code
+- Open files directly, e.g. by double-click or as a browser download handler (`zplview.exe <file>`). Only one instance runs: a file opened while ZPL-Viewer is already running is shown in the existing window.
+- Pin button to keep the window always on top
 - Label size taken from the ZPL code (`^PW` / `^LL`) if present
 - Copy the label image to the clipboard, mouse position shown in printer dots
 - Taskbar button flashes when a job arrives while the window is in the background
 - Optional: your own Labelary server instead of the public service
-- Clear error messages for network problems and Labelary errors
+- Clear error messages for network problems and Labelary errors, shown as a red bubble in the window that doesn't block the program
 - User interface in German, English, French and Simplified Chinese (chosen automatically from the Windows language, or with e.g. `--lang fr`). Corrections to the translations in `po/*.po` are welcome.
 - Portable mode for USB sticks or network drives
 
 ## Installation
 Download `ZPLViewerInstaller.exe` from the [latest release](https://github.com/1linux/zpl-viewer/releases) and run it. The installer
 - installs the program together with the required OpenSSL libraries,
-- adds a Windows Firewall rule for ZPL-Viewer, so other computers can print to it.
+- adds a Windows Firewall rule for ZPL-Viewer, so other computers can print to it,
+- adds ZPL-Viewer to *Open with* for `.zpl` and `.prn` files (and makes it the default for `.zpl` if no other program is set).
 
 If you build `zplview.exe` yourself, put `libssl-1_1.dll` and `libcrypto-1_1.dll` (32-bit, from the [`ssl`](ssl) folder) next to it. ZPL-Viewer needs them for the HTTPS connection to Labelary.
 
@@ -51,7 +54,9 @@ Use `127.0.0.1` rather than `localhost`: on systems with Docker or WSL, `localho
 | Browse a job with several labels | `<` / `>` buttons above the status bar, or the left / right arrow keys (Home / End for first / last) |
 | View earlier jobs (history) | `↑` / `↓` buttons at the right above the status bar, or the up / down arrow keys |
 | Delete the history | menu *Datei → Verlauf löschen* (*File → Clear history*) |
-| Open a ZPL file | *Datei → Öffnen* (Ctrl+O) or drag the file onto the window |
+| Open a ZPL file | *Datei → Öffnen* (Ctrl+O), drag the file onto the window, or double-click it in Explorer |
+| Keep the window always on top | pin button in the top-right corner of the label area |
+| Close an error message | click the red bubble or press Esc (it also disappears after 10 s) |
 | Save the current ZPL code | *Datei → Speichern unter* (Ctrl+S) |
 | Copy the label image | Ctrl+C (when the code editor is not active) |
 | Use your own Labelary server | Settings → Render engine → *Labelary onPremise*, enter its URL, e.g. `http://server:8080/v1/` |
